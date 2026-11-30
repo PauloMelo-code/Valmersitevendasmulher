@@ -22,6 +22,25 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.documentElement.classList.add('js');
 
+  /* De onde a pessoa veio, para a coluna UTM dos leads no Líder. Vale a UTM do link do anúncio;
+     sem UTM, o clique da Meta (fbclid) ou do Google (gclid); sem nada disso, o site que indicou.
+     Guardado por 30 dias: quem chega pelo anúncio e volta depois direto continua contando como anúncio.
+     Sai sem nome, e-mail nem telefone. */
+  var origemDoClique = (function () {
+    var q = new URLSearchParams(location.search), u = {};
+    ['source', 'medium', 'campaign', 'term', 'content'].forEach(function (k) { var v = q.get('utm_' + k); if (v) u[k] = v.slice(0, 100); });
+    if (!u.source && q.get('fbclid')) { u.source = 'meta'; u.medium = 'clique-meta'; }
+    if (!u.source && q.get('gclid')) { u.source = 'google'; u.medium = 'cpc'; }
+    if (!u.source && document.referrer) {
+      try { var h = new URL(document.referrer).hostname.replace(/^(www|m|l|lm)\./, ''); if (h && h !== location.hostname) { u.source = h; u.medium = 'indicacao'; } } catch (e) {}
+    }
+    try {
+      if (u.source) localStorage.setItem('li_origem', JSON.stringify({ u: u, t: Date.now() }));
+      else { var s = JSON.parse(localStorage.getItem('li_origem') || 'null'); if (s && Date.now() - s.t < 30 * 864e5) u = s.u; }
+    } catch (e) {}
+    return u;
+  })();
+
   /* Eventos de medição: só disparam se GA4 ou Meta Pixel existirem na página */
   function track(name, data) {
     try {
@@ -227,6 +246,7 @@
       perfil: $('#perfil').value,
       marketing: $('#marketing').checked,
       origem: location.href,
+      utm: origemDoClique,
       enviado_em: new Date().toISOString()
     };
 
