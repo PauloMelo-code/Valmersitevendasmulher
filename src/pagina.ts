@@ -6,18 +6,22 @@ import { env } from './ambiente.ts';
 // (a rotina emite a NF-e e para; o painel marca "entregue em mãos"). `trocas`: [de, para] aplicadas ao index.html da pasta.
 // `cupons`: código (maiúsculas) → preço final em centavos, sem prazo, aceito só no /comprar desta página.
 // `precoCentavos`: preço próprio da página; null = PRECO_CENTAVOS do ambiente (igual ao PRECO de js/config.js).
+// `treinamento` e `bonus`: itens do resumo do /comprar e do /obrigado que mudam de uma página para outra.
 type Pagina = {
   nome: string; pasta: string | null; slogan: string; foto: string; envio: string; emMaos: boolean;
   prazo: { ate: string; depoisCentavos: number } | null; trocas: readonly (readonly [string, string])[];
-  cupons: Readonly<Record<string, number>>; precoCentavos: number | null;
+  cupons: Readonly<Record<string, number>>; precoCentavos: number | null; treinamento: string; bonus: string | null;
 };
+
+const METANOIA = 'Jornada Metanoia do Líder · 45 dias';
 
 const GERAL = {
   nome: 'Página geral', pasta: 'paginas/geral',
   slogan: 'Saber fazer não significa <em>saber liderar.</em>', foto: '/assets/img/valmer-albuquerque.webp',
   envio: 'O livro é enviado no dia seguinte à compra, com frete grátis e código de rastreio por e-mail', emMaos: false,
-  // Sem prazo desde a página do quiz (27/11/2026): o /comprar cobra sempre PRECO_CENTAVOS, igual ao PRECO de js/config.js (o teste confere).
-  prazo: null, trocas: [], cupons: {}, precoCentavos: null,
+  // Programa a R$ 127 (05/12/2026), sem prazo: o /comprar cobra este preço, igual ao PRECO de js/config.js (o teste confere).
+  prazo: null, trocas: [], cupons: {}, precoCentavos: 12700,
+  treinamento: '45 Dias Para Sua Melhor Versão · 45 aulas', bonus: 'Livro digital Saúde Mental: Uma Conversa Necessária',
 } as const satisfies Pagina;
 
 const EM_MAOS = 'entregue em mãos pelo Valmer em Maringá';
@@ -28,11 +32,14 @@ export const PAGINAS = {
     nome: 'Campanha mulheres', pasta: null,
     slogan: 'Chegou a vez das mulheres <em>liderarem.</em>', foto: '/img/cinco-mulheres-profissionais-em-um-ambiente-corpor.jpg',
     envio: 'O livro é enviado após 10 dias da compra, com frete grátis e código de rastreio por e-mail', emMaos: false, prazo: null, trocas: [], cupons: {}, precoCentavos: null,
+    treinamento: METANOIA, bonus: null,
   },
   geral: GERAL,
-  // A página geral em outro domínio (SITE_URL do serviço), com o livro entregue em mãos no lugar do frete.
+  // A página geral ANTERIOR (congelada em paginas/maringa em 05/12/2026, quando a geral virou o Programa a R$ 127),
+  // em outro domínio (SITE_URL do serviço), com o livro entregue em mãos no lugar do frete.
   maringa: {
-    ...GERAL, nome: 'Página Maringá', envio: `O livro é ${EM_MAOS}`, emMaos: true,
+    ...GERAL, nome: 'Página Maringá', pasta: 'paginas/maringa', treinamento: METANOIA, bonus: null,
+    envio: `O livro é ${EM_MAOS}`, emMaos: true,
     precoCentavos: REAIS_MARINGA * 100, cupons: {},
     trocas: [
       // Preço: as parcelas da geral (12x de R$ 14,70) são de R$ 147; aqui só "12x". O config.js é comum, então o preço vai por cima dele.

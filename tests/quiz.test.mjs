@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 // O repo é "type": "module": o arquivo do navegador é avaliado como script, com um `module` de mentira.
 const caixa = { module: { exports: {} } };
-vm.runInNewContext(readFileSync(new URL("../paginas/geral/js/quiz-logica.js", import.meta.url), "utf8"), caixa);
+vm.runInNewContext(readFileSync(new URL("../paginas/maringa/js/quiz-logica.js", import.meta.url), "utf8"), caixa);
 const L = caixa.module.exports;
 
 // monta N perguntas de um grupo, cada uma com pontos [0,1,2,3]

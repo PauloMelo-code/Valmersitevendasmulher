@@ -20,7 +20,9 @@ test('cada página tem os arquivos que o servidor e o login usam', () => {
     const marcas = p.pasta ? ['href="/comprar"', 'CNPJ', '/privacidade', 'js/config.js', 'js/main.js']
       : ['{{CHECKOUT_URL}}', '<!--PIXEL-->', '/t.js', '/consentimento.js', '{{EMPRESA_CNPJ}}', '/privacidade'];
     for (const marca of marcas) assert.ok(html.includes(marca), `${pasta}/index.html sem ${marca}`);
-    assert.ok(!/livro digital|f[ií]sico \+ digital|aut[óo]graf/i.test(html), `${pasta}/index.html ainda promete digital ou autógrafo`);
+    // O livro Liderança Inteligente não tem versão digital; "livro digital" só pode ser o bônus (Saúde Mental) da página que o tem.
+    const digital = p.bonus ? /f[ií]sico \+ digital|aut[óo]graf/i : /livro digital|f[ií]sico \+ digital|aut[óo]graf/i;
+    assert.ok(!digital.test(html), `${pasta}/index.html ainda promete digital ou autógrafo`);
     assert.ok(!html.includes('R$ 197'), `${pasta}/index.html com o valor antigo`);
     // Nenhum campo "{{...}}" a preencher pode aparecer para o visitante (fora de comentário e dos que o servidor troca).
     const visivel = html.replace(/<!--[\s\S]*?-->/g, '').match(/\{\{(?!CHECKOUT_URL\}\}|EMPRESA_|CONTATO_EMAIL|SITE_URL)[A-Z0-9_]+\}\}/g);
@@ -32,16 +34,21 @@ test('página geral: sem prazo, o preço do config.js é o que o /comprar cobra 
   const cfg = fs.readFileSync('paginas/geral/js/config.js', 'utf8');
   const html = fs.readFileSync('paginas/geral/index.html', 'utf8');
   assert.equal(PAGINAS.geral.prazo, null);
-  assert.equal(Number(/var PRECO = (\d+);/.exec(cfg)?.[1]) * 100, precoAgora(null));
+  assert.equal(Number(/var PRECO = (\d+);/.exec(cfg)?.[1]) * 100, PAGINAS.geral.precoCentavos);
+  assert.equal(precoAgora(null, Date.now(), PAGINAS.geral.precoCentavos), 12700);
   assert.match(cfg, /CHECKOUT_URL: "\/comprar"/);
+  // Preço escrito no HTML (faixa, hero, oferta e barra fixa) e parcelas do R$ 127 (12x com juros, pedido do Valmer em 05/12/2026).
+  assert.ok(!/R\$ 147|14,70/.test(html), 'sobrou o preço antigo');
+  assert.ok(html.includes('12x de R$ 12,70'));
+  assert.equal(html.replace(/<!--[\s\S]*?-->/g, '').match(/PREENCHER/g), null, 'link ou campo PREENCHER à mostra');
   assert.ok(!/lider\.lideresdeimpacto\.com\.br/.test(html + cfg), 'endereço fixo quebra a página de Maringá: usar /comprar e {{SITE_URL}}');
   assert.ok(!fs.existsSync('paginas/geral/referencias'), 'referencias/ seria servida ao público');
 });
 
-test('Maringá: todas as trocas acham o texto da página geral e não sobra frete nem envio', () => {
-  const geral = fs.readFileSync('paginas/geral/index.html', 'utf8');
-  const { html, faltando } = aplicarTrocas(geral, PAGINAS.maringa.trocas);
-  assert.deepEqual(faltando, [], 'o texto da página geral mudou: ajustar PAGINAS.maringa.trocas');
+test('Maringá: todas as trocas acham o texto da página dela e não sobra frete nem envio', () => {
+  const base = fs.readFileSync(`${PAGINAS.maringa.pasta}/index.html`, 'utf8');
+  const { html, faltando } = aplicarTrocas(base, PAGINAS.maringa.trocas);
+  assert.deepEqual(faltando, [], 'o texto da página de Maringá mudou: ajustar PAGINAS.maringa.trocas');
   // Só o texto visível: a página nova usa "frete" em nomes de classe (item--frete).
   assert.equal(html.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]*>/g, ' ').match(/frete|enviad|correio|rastreio|sua casa/gi), null);
   assert.ok(html.includes('entregue em mãos pelo Valmer em Maringá'));

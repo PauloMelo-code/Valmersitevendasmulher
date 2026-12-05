@@ -154,8 +154,9 @@ function paginaCompra(f: URLSearchParams, erros: Partial<Record<Campo, string>> 
   <ul class="linhas">
     <li><span>${OK}Livro físico Liderança Inteligente</span></li>
     <li><span>${OK}Líder na Prática · 15 aulas online</span></li>
-    <li><span>${OK}Jornada Metanoia do Líder · 45 dias</span></li>
-    <li><span>${OK}3 manuais práticos</span></li>
+    <li><span>${OK}${esc(PAGINA.treinamento)}</span></li>
+    <li><span>${OK}3 manuais práticos</span></li>${PAGINA.bonus ? `
+    <li><span>${OK}Bônus: ${esc(PAGINA.bonus)}</span></li>` : ''}
     <li class="ent"><span>${entrega[0]}</span><b>${entrega[1]}</b></li>
   </ul>
   <div class="total"><span>Total</span><div><div class="valor">${valor < cheio ? `<s>${preco(cheio)}</s> ` : ''}${preco(valor)}</div>
@@ -214,7 +215,7 @@ function paginaObrigado(p: Pedido | undefined, q: URLSearchParams, t: number): s
   const nome = esc(p.nome.split(' ')[0]);
   if (p.status === 'CANCELADO') return mensagem('Pedido cancelado', `<p>Este pedido foi cancelado. Dúvidas: <a href="mailto:${esc(EMPRESA.CONTATO)}">${esc(EMPRESA.CONTATO)}</a> (pedido ${esc(p.orderNsu)}).</p>`);
   if (p.status !== 'AGUARDANDO_PAGAMENTO') return mensagem(`Pagamento confirmado, ${nome}!`,
-    `<p>Obrigado pela compra. O acesso ao Líder na Prática, à Jornada Metanoia e aos 3 manuais chega no seu e-mail.</p>
+    `<p>Obrigado pela compra. O acesso ao Líder na Prática, ao treinamento ${esc(PAGINA.treinamento.split(' · ')[0])} e aos 3 manuais chega no seu e-mail.</p>
 <p>${PAGINA.envio}.</p><p>Pedido ${esc(p.orderNsu)}</p>`,
     // Purchase da Meta: só com pagamento confirmado e só se o comprador aceitou os cookies (consentimento.js).
     `${PIXEL_TAG}<script>window.LV_COMPRA=${JSON.stringify({ id: p.orderNsu, valor: p.valorCentavos / 100 }).replaceAll('<', '\\u003c')}</script>
