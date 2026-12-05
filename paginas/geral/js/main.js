@@ -262,15 +262,14 @@
     }
 
     /* botão fixo no celular: aparece depois do hero, some com a oferta na tela */
-    var barra = $("#cta-mobile"), heroV = true, ofertaV = false, cartaoV = false;
+    var barra = $("#cta-mobile"), heroV = true, ofertaV = false;
     function barraOn() {
-      var on = !heroV && !ofertaV && !cartaoV; /* também some com o cartão de compra do resultado na tela, para não duplicar */
+      var on = !heroV && !ofertaV;
       barra.classList.toggle("on", on); barra.setAttribute("aria-hidden", on ? "false" : "true"); $("a", barra).tabIndex = on ? 0 : -1;
     }
     if (barra && "IntersectionObserver" in window) {
       new IntersectionObserver(function (es) { heroV = es[0].isIntersecting; barraOn(); }).observe($("#inicio"));
       new IntersectionObserver(function (es) { ofertaV = es[0].isIntersecting; barraOn(); }, { threshold: .08 }).observe($("#oferta"));
-      new IntersectionObserver(function (es) { cartaoV = es[0].isIntersecting; barraOn(); }, { threshold: .25 }).observe($("#buyCard"));
     }
 
     /* ViewContent ao chegar no Programa */
@@ -307,8 +306,6 @@
     gsap.set("[data-reveal]", { opacity: 0, y: 24 });
     ST.batch("[data-reveal]", { start: "top 90%", once: true, onEnter: function (b) { gsap.to(b, { opacity: 1, y: 0, duration: .6, stagger: .08, ease: "power2.out", overwrite: true }); } });
 
-    /* quiz: a caixa entra quando aparece */
-    gsap.from("#quizBox", { opacity: 0, y: 30, duration: .7, ease: "power2.out", scrollTrigger: { trigger: "#quizBox", start: "top 88%", once: true } });
 
     /* números de autoridade */
     gsap.set($$(".autoridade .num-x"), { opacity: 0 });

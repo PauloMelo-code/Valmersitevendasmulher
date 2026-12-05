@@ -45,5 +45,11 @@ test('Maringá: todas as trocas acham o texto da página geral e não sobra fret
   // Só o texto visível: a página nova usa "frete" em nomes de classe (item--frete).
   assert.equal(html.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]*>/g, ' ').match(/frete|enviad|correio|rastreio|sua casa/gi), null);
   assert.ok(html.includes('entregue em mãos pelo Valmer em Maringá'));
+  // Preço próprio (R$ 97): nada de R$ 147 nem das parcelas dele, e o config.js recebe o mesmo valor que o /comprar cobra.
+  assert.equal(PAGINAS.maringa.precoCentavos, 9700);
+  assert.ok(!/R\$ 147|14,70|3,30/.test(html), 'sobrou preço da página geral em Maringá');
+  assert.ok(html.includes(`LI_CONFIG.PRECO = ${PAGINAS.maringa.precoCentavos / 100};`));
+  assert.ok(html.includes('Menos de R$ 2,20 por dia'));
+  assert.equal(precoAgora(null, Date.now(), PAGINAS.maringa.precoCentavos ?? 0), 9700);
   assert.ok(emMaos({ pagina: 'maringa' }) && !emMaos({ pagina: 'geral' }) && !emMaos({ pagina: 'mulheres' }));
 });

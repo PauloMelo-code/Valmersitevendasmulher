@@ -22,9 +22,9 @@ export const INFINITEPAY = {
 };
 export type ConfigIP = typeof INFINITEPAY;
 
-// Preço cobrado agora: o de PRECO_CENTAVOS até o prazo da página; depois dele, o preço cheio da página.
+// Preço cobrado agora: o da página (ou PRECO_CENTAVOS) até o prazo da página; depois dele, o preço cheio da página.
 type Prazo = { readonly ate: string; readonly depoisCentavos: number } | null;
-export function precoAgora(prazo: Prazo = PAGINA.prazo, agora = Date.now(), base = INFINITEPAY.precoCentavos): number {
+export function precoAgora(prazo: Prazo = PAGINA.prazo, agora = Date.now(), base = PAGINA.precoCentavos ?? INFINITEPAY.precoCentavos): number {
   return prazo && agora > Date.parse(prazo.ate) ? prazo.depoisCentavos : base;
 }
 

@@ -5,10 +5,11 @@ import { env } from './ambiente.ts';
 // `envio` é a frase de entrega do /comprar e do /obrigado. `emMaos`: o livro não vai pelo Melhor Envio
 // (a rotina emite a NF-e e para; o painel marca "entregue em mãos"). `trocas`: [de, para] aplicadas ao index.html da pasta.
 // `cupons`: código (maiúsculas) → preço final em centavos, sem prazo, aceito só no /comprar desta página.
+// `precoCentavos`: preço próprio da página; null = PRECO_CENTAVOS do ambiente (igual ao PRECO de js/config.js).
 type Pagina = {
   nome: string; pasta: string | null; slogan: string; foto: string; envio: string; emMaos: boolean;
   prazo: { ate: string; depoisCentavos: number } | null; trocas: readonly (readonly [string, string])[];
-  cupons: Readonly<Record<string, number>>;
+  cupons: Readonly<Record<string, number>>; precoCentavos: number | null;
 };
 
 const GERAL = {
@@ -16,24 +17,31 @@ const GERAL = {
   slogan: 'Saber fazer não significa <em>saber liderar.</em>', foto: '/assets/img/valmer-albuquerque.webp',
   envio: 'O livro é enviado no dia seguinte à compra, com frete grátis e código de rastreio por e-mail', emMaos: false,
   // Sem prazo desde a página do quiz (27/11/2026): o /comprar cobra sempre PRECO_CENTAVOS, igual ao PRECO de js/config.js (o teste confere).
-  prazo: null, trocas: [], cupons: {},
+  prazo: null, trocas: [], cupons: {}, precoCentavos: null,
 } as const satisfies Pagina;
 
 const EM_MAOS = 'entregue em mãos pelo Valmer em Maringá';
+const REAIS_MARINGA = 97; // pedido do Valmer em 04/12/2026: Maringá a R$ 97 direto, sem cupom
 
 export const PAGINAS = {
   mulheres: {
     nome: 'Campanha mulheres', pasta: null,
     slogan: 'Chegou a vez das mulheres <em>liderarem.</em>', foto: '/img/cinco-mulheres-profissionais-em-um-ambiente-corpor.jpg',
-    envio: 'O livro é enviado após 10 dias da compra, com frete grátis e código de rastreio por e-mail', emMaos: false, prazo: null, trocas: [], cupons: {},
+    envio: 'O livro é enviado após 10 dias da compra, com frete grátis e código de rastreio por e-mail', emMaos: false, prazo: null, trocas: [], cupons: {}, precoCentavos: null,
   },
   geral: GERAL,
   // A página geral em outro domínio (SITE_URL do serviço), com o livro entregue em mãos no lugar do frete.
   maringa: {
     ...GERAL, nome: 'Página Maringá', envio: `O livro é ${EM_MAOS}`, emMaos: true,
-    cupons: { MARINGA: 11900 }, // condição exclusiva do Valmer em Maringá: R$ 119, sem prazo
+    precoCentavos: REAIS_MARINGA * 100, cupons: {},
     trocas: [
-      ['Livro físico Liderança Inteligente, com frete grátis', 'Livro físico Liderança Inteligente, entregue em mãos em Maringá'],
+      // Preço: as parcelas da geral (12x de R$ 14,70) são de R$ 147; aqui só "12x". O config.js é comum, então o preço vai por cima dele.
+      ['<b>12x de R$ 14,70</b> no cartão', '<b>12x</b> no cartão'],
+      ['em até 12x de R$ 14,70 no cartão', 'em até 12x no cartão'],
+      ['Menos de R$ 3,30 por dia', `Menos de R$ ${(Math.ceil(REAIS_MARINGA / 45 * 10) / 10).toFixed(2).replace('.', ',')} por dia`],
+      ['<script src="js/config.js"></script>', `<script src="js/config.js"></script>
+<script>LI_CONFIG.PRECO = ${REAIS_MARINGA};</script>`],
+      ['R$ 147', `R$ ${REAIS_MARINGA}`],
       ['Frete grátis · Pix ou cartão · Garantia de 7 dias', 'Entrega em mãos em Maringá · Pix ou cartão · Garantia de 7 dias'],
       ['<h3>Frete para todo o Brasil</h3></div><b>GRÁTIS</b>', '<h3>Entrega em mãos em Maringá</h3></div><b>INCLUÍDA</b>'],
       ['Frete grátis · Acesso por e-mail após a confirmação do pagamento', 'Entrega em mãos em Maringá · Acesso por e-mail após a confirmação do pagamento'],

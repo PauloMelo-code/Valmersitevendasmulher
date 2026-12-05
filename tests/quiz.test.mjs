@@ -77,19 +77,11 @@ test("sem parâmetro, vale a variante guardada; sem guardada, sorteio 50/50", ()
   assert.equal(L.variante("", null, 0.5), "laranja");
 });
 
-test("o HTML traz as 15 situações da referência, com 4 respostas e pontos 0 a 3", () => {
+test("sem o quiz na página, todo link interno (#) aponta para um bloco que existe", () => {
   const html = readFileSync(new URL("../paginas/geral/index.html", import.meta.url), "utf8");
-  const ref = readFileSync(new URL("./fixtures/quiz-inteligencia-emocional.html", import.meta.url), "utf8");
-  const Q = JSON.parse(/const questions = (\[[\s\S]*?\n\]);/.exec(ref)[1]);
-  const itens = [...html.matchAll(/<li data-g="(\d)"><p class="sit-p">([\s\S]*?)<\/p><ul>([\s\S]*?)<\/ul><\/li>/g)];
-  assert.equal(itens.length, 15);
-  itens.forEach((m, i) => {
-    assert.equal(+m[1], Q[i].group);
-    assert.equal(m[2], Q[i].prompt);
-    const ops = [...m[3].matchAll(/<li data-p="(\d)">([\s\S]*?)<\/li>/g)];
-    assert.deepEqual(ops.map((o) => +o[1]), Q[i].points);
-    assert.deepEqual(ops.map((o) => o[2]), Q[i].answers);
-  });
+  assert.doesNotMatch(html, /id="(diagnostico|quizBox|situacoes)"/);
+  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  for (const [, alvo] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.has(alvo), `link para #${alvo} sem bloco`);
 });
 
 test("a página não tem data, Black Friday nem 'de/por'", () => {
