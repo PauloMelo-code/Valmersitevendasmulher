@@ -133,3 +133,150 @@
   @keyframes e-tip{50%{box-shadow:inset 0 0 0 1px rgba(235,208,154,.9),0 0 18px -2px rgba(214,177,109,.7)}}
   .swipe.is-used .swipe__tip,.swipe.is-used .swipe__tip svg{animation:none}
 }
+
+/* ===== Ajustes da revisão de design ===== */
+
+/* ===== REVISÃO DE ARTE E MOTION ===== */
+/* 1. DESTAQUE: "MARCADA" vira a palavra-herói, em linha própria */
+.mark{padding:clamp(84px,12vw,150px) 0 clamp(72px,10vw,120px);border-block:0;overflow:clip}
+.mark::before,.mark::after{content:"";position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(214,177,109,.85),transparent)}
+.mark::before{top:0}
+.mark::after{bottom:0}
+.mark__glow{background:radial-gradient(60% 44% at 50% 0,rgba(76,155,232,.34),transparent 70%),radial-gradient(520px 320px at 14% 36%,rgba(23,101,179,.5),transparent 70%),radial-gradient(480px 300px at 88% 60%,rgba(23,101,179,.3),transparent 70%)}
+.mark__in{gap:clamp(22px,3vw,34px)}
+.mark__t{position:relative;max-width:none;font-size:clamp(2rem,10.5vw,5.2rem);line-height:1}
+.mark__t::before{content:"";position:absolute;inset:-28% -6%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(214,177,109,.22),transparent)}
+.mark__t em,.mark__t .w--em{display:block;width:fit-content;margin:.03em auto .09em;padding-inline:.05em;font-size:1.45em;line-height:1.02;letter-spacing:-.03em}
+.mark .story{max-width:1040px;margin-top:clamp(8px,3vw,36px)}
+.mark .story__i img{transform:scale(1.1)}
+.mark .story__i:hover img{transform:scale(1.15)}
+
+/* 2. LAYOUT */
+@media (max-width:479px){.kicker b{display:block}}
+@media (max-width:420px){.pg-emocoes .btn--lg{padding-inline:16px;gap:8px;font-size:clamp(.78rem,3.9vw,.94rem);letter-spacing:.04em;white-space:nowrap}}
+@media (min-width:620px) and (max-width:999px){
+  .pg-emocoes #situacoes .who--3{grid-template-columns:repeat(3,1fr)}
+  .pg-emocoes #situacoes .card{padding:20px 16px}
+}
+@media (min-width:1000px){
+  .pg-emocoes #para-quem .card--gold{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-content:center}
+  .pg-emocoes #para-quem .card--gold .ico{grid-row:1 / span 2;width:68px;height:68px;align-self:center}
+  .pg-emocoes #para-quem .card--gold h3{margin:0 0 6px;font-size:1.25rem}
+}
+
+/* 4. CONTRASTE da abertura no computador e no tablet deitado */
+@media (min-width:820px){
+  .pg-emocoes .hero__shade{background:linear-gradient(90deg,rgba(7,20,45,.97) 0,rgba(7,20,45,.9) 38%,rgba(7,20,45,.5) 56%,rgba(7,20,45,0) 76%),linear-gradient(180deg,rgba(7,20,45,.5) 0,rgba(7,20,45,0) 22%,rgba(7,20,45,0) 78%,var(--navy) 100%)}
+  .pg-emocoes .hero .lead,.pg-emocoes .info li,.pg-emocoes .hero .scarce{text-shadow:0 1px 10px rgba(7,20,45,.95),0 0 2px rgba(7,20,45,.9)}
+  .pg-emocoes .hero .lead{color:var(--ice)}
+}
+@media (min-width:820px) and (max-width:1199px){
+  .pg-emocoes .hero__shade{background:linear-gradient(90deg,rgba(7,20,45,.97) 0,rgba(7,20,45,.9) 54%,rgba(7,20,45,.45) 74%,rgba(7,20,45,0) 94%),linear-gradient(180deg,rgba(7,20,45,.5) 0,rgba(7,20,45,0) 22%,rgba(7,20,45,0) 78%,var(--navy) 100%)}
+}
+
+/* 3. ANIMAÇÕES: correções e novas */
+.pg-emocoes .hero{overflow:hidden}
+.pg-emocoes .hero::after{inset:0 0 -480px 0;opacity:.8;background-size:240px 240px,480px 480px,480px 480px,240px 240px;-webkit-mask-image:none;mask-image:none}
+.mark__spot{position:absolute;left:0;top:0;width:680px;height:680px;margin:-340px 0 0 -340px;z-index:-1;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(closest-side,rgba(235,208,154,.3),rgba(76,155,232,.16) 45%,transparent 70%)}
+.mark:hover .mark__spot{opacity:1}
+.no-motion .mark__spot{display:none}
+@media (prefers-reduced-motion:no-preference){
+  /* faíscas: agora só transform (antes repintava a abertura inteira a cada quadro) */
+  .pg-emocoes .hero::after{animation:e-rise 30s linear infinite}
+  @keyframes e-rise{to{transform:translate3d(0,-480px,0)}}
+  /* cartões: devolve a subida e a entrada em cascata que o transform e o transition do .card tinham anulado */
+  @media (min-width:620px){
+    .js .card.rv{transition-delay:calc(var(--i,0)*90ms)}
+    .js .card.rv:not(.in){transform:translateY(22px) scale(.97)}
+  }
+  /* ícone "salta" quando o cartão entra (animation, para não atrasar o hover) */
+  .js .card.rv.in .ico{animation:e-ico .7s cubic-bezier(.2,1.5,.4,1) backwards;animation-delay:calc(var(--i,0)*90ms + 160ms)}
+  @keyframes e-ico{from{opacity:0;transform:scale(.5) rotate(-14deg)}}
+  /* faixas com movimento lento de câmera */
+  .mark .story__i.in img{animation:e-ken 14s ease-in-out infinite alternate;animation-delay:calc(var(--i,0)*-4s)}
+  @keyframes e-ken{to{transform:scale(1.18) translate3d(-1.5%,0,0)}}
+  /* a frase cresce conforme a rolagem (Chrome e Safari novos; nos outros fica parada) */
+  @supports (animation-timeline:view()){
+    .mark__t{animation:e-stage linear both;animation-timeline:view();animation-range:entry 10% cover 42%}
+    @keyframes e-stage{from{transform:scale(.8);opacity:.35}to{transform:none;opacity:1}}
+  }
+}
+@media (max-width:619px){.mark .story.car{max-width:none;width:auto;justify-self:stretch;margin-top:8px}}
+
+/* ===== NOVA IDENTIDADE: marca Emoções Inteligentes na abertura ===== */
+.pg-emocoes .logo{margin:0;line-height:0;max-width:none}
+.pg-emocoes .logo img{display:block;width:min(82vw,340px);height:auto;margin-inline:auto;filter:drop-shadow(0 10px 30px rgba(7,20,45,.9)) drop-shadow(0 0 26px rgba(214,177,109,.28))}
+.pg-emocoes .hero__in{margin-top:-150px}
+.pg-emocoes .hero__shade{background:linear-gradient(180deg,rgba(7,20,45,.6) 0,rgba(7,20,45,.25) 70px,rgba(7,20,45,.55) 130px,var(--navy) clamp(226px,33.500svh,326px))}
+.pg-emocoes .kicker{align-self:center}
+.launch{display:flex;align-items:center;gap:10px;align-self:stretch;padding:11px 14px;border-radius:14px;text-decoration:none;color:var(--ice);font:500 .9rem/1.3 var(--ui);background:linear-gradient(120deg,rgba(214,177,109,.2),rgba(11,29,64,.75));box-shadow:inset 0 0 0 1.5px rgba(214,177,109,.75),0 14px 30px -18px rgba(214,177,109,.8);position:relative;overflow:hidden}
+.launch svg{width:22px;height:22px;color:var(--gold-l);flex:none}
+.launch b{display:block;color:var(--gold-l);font:800 .78rem/1.25 var(--display);letter-spacing:.08em;text-transform:uppercase}
+.launch::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-130%)}
+@media (min-width:820px){
+  .pg-emocoes .logo img{width:430px;margin-inline:0}
+  .pg-emocoes .hero__in{margin-top:0;padding-top:92px;gap:16px}
+  .pg-emocoes .kicker{align-self:flex-start}
+  .launch{align-self:flex-start}
+  .pg-emocoes .hero__shade{background:linear-gradient(90deg,rgba(7,20,45,.97) 0,rgba(7,20,45,.9) 38%,rgba(7,20,45,.5) 56%,rgba(7,20,45,0) 76%),linear-gradient(180deg,rgba(7,20,45,.5) 0,rgba(7,20,45,0) 22%,rgba(7,20,45,0) 78%,var(--navy) 100%)}
+}
+
+/* ===== LANÇAMENTO DO LIVRO + NOITE DE AUTÓGRAFOS ===== */
+.lanc{position:relative;isolation:isolate;overflow:clip;padding:clamp(72px,10vw,130px) 0;background:radial-gradient(900px 520px at 22% 50%,rgba(214,177,109,.16),transparent 70%),linear-gradient(180deg,#050E22,#0A1A3A 55%,var(--navy))}
+.lanc::before,.lanc::after{content:"";position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold-l),transparent)}
+.lanc::before{top:0}.lanc::after{bottom:0}
+.lanc__rays{position:absolute;z-index:-1;left:50%;top:230px;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;opacity:.5;background:repeating-conic-gradient(from 0deg,rgba(214,177,109,.22) 0 6deg,transparent 6deg 18deg);-webkit-mask-image:radial-gradient(closest-side,#000 10%,transparent 72%);mask-image:radial-gradient(closest-side,#000 10%,transparent 72%)}
+.lanc__in{display:grid;gap:34px;justify-items:center;text-align:center}
+.lanc__book{position:relative;width:min(64vw,270px);perspective:1100px}
+.lanc__book img{width:100%;height:auto;transform:rotateY(-12deg) rotateZ(-1.500deg);filter:drop-shadow(0 34px 40px rgba(0,0,0,.7)) drop-shadow(0 0 46px rgba(214,177,109,.4))}
+.lanc__seal{position:absolute;z-index:2;right:-18px;top:-14px;display:grid;place-items:center;width:92px;height:92px;border-radius:50%;text-align:center;background:radial-gradient(circle at 35% 30%,#F8E7BE,var(--gold) 60%,#A67C36);color:#0A1730;font:800 .64rem/1.2 var(--display);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 12px 26px -8px rgba(0,0,0,.8),inset 0 0 0 3px rgba(255,255,255,.35),inset 0 0 0 5px rgba(10,23,48,.25);transform:rotate(10deg)}
+.lanc__txt{display:grid;gap:16px;justify-items:center}
+.lanc__eyebrow{padding:8px 16px;border-radius:999px;font:700 .72rem/1 var(--ui);letter-spacing:.18em;text-transform:uppercase;color:var(--gold-l);box-shadow:inset 0 0 0 1px rgba(214,177,109,.55);background:rgba(7,20,45,.5)}
+.lanc__t{font:800 clamp(2.2rem,10.5vw,4.6rem)/.98 var(--display);text-transform:uppercase;letter-spacing:-.015em;background:linear-gradient(180deg,#fff 20%,#CAD7EA 60%,#8FA6C8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 28px rgba(23,101,179,.5))}
+.lanc__t small{display:block;margin-bottom:12px;font:800 clamp(.95rem,3.8vw,1.35rem)/1.1 var(--display);letter-spacing:.2em;background:linear-gradient(180deg,#F6E2B4,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lanc__t em{display:block;font-style:italic}
+.lanc__sign{position:relative;display:inline-grid;justify-items:center;padding-bottom:16px}
+.lanc__sign span{font:800 clamp(1.5rem,6.6vw,2.6rem)/1.05 var(--display);font-style:italic;letter-spacing:-.01em;background:linear-gradient(180deg,#F8E7BE,var(--gold) 65%,#B98F45);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(214,177,109,.45))}
+.lanc__sign svg{position:absolute;left:-4%;bottom:0;width:108%;height:22px;stroke:var(--gold-l);stroke-width:3;fill:none;stroke-linecap:round}
+.lanc__sign path{stroke-dasharray:340;stroke-dashoffset:0}
+.lanc .lead{color:var(--ice);font-size:clamp(1.05rem,2vw,1.2rem);max-width:44ch}
+.lanc__list{display:grid;gap:10px;width:100%;max-width:520px;text-align:left}
+.lanc__list li{display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:14px;background:linear-gradient(120deg,rgba(214,177,109,.12),rgba(11,29,64,.6));box-shadow:inset 0 0 0 1px rgba(214,177,109,.4)}
+.lanc__list svg{width:24px;height:24px;color:var(--gold-l);flex:none}
+.lanc__list b{display:block;font:700 1rem/1.25 var(--display);color:var(--ice)}
+.lanc__list span{font-size:.92rem;color:var(--silver)}
+@media (max-width:619px){.lanc .btn{width:100%}.lanc__txt>.rv:last-child{width:100%}}
+@media (min-width:900px){
+  .lanc__in{grid-template-columns:minmax(0,400px) 1fr;gap:72px;justify-items:start;text-align:left;align-items:center}
+  .lanc__book{width:340px;justify-self:center}
+  .lanc__seal{width:118px;height:118px;font-size:.8rem;right:-30px;top:-22px}
+  .lanc__txt{justify-items:start}
+  .lanc__rays{left:calc(50% - 330px);top:50%;width:1100px;height:1100px;margin:-550px 0 0 -550px}
+  .lanc__sign svg{left:-2%;width:104%}
+}
+@media (prefers-reduced-motion:no-preference){
+  .pg-emocoes .logo img{animation:e-logo 5s ease-in-out infinite}
+  @keyframes e-logo{50%{filter:drop-shadow(0 10px 30px rgba(7,20,45,.9)) drop-shadow(0 0 44px rgba(235,208,154,.6));transform:translateY(-4px)}}
+  .launch::after{animation:tagshine 3.4s 1.4s ease-in-out infinite}
+  @keyframes tagshine{0%,35%{transform:translateX(-130%)}75%,100%{transform:translateX(130%)}}
+  .launch{animation:rise .7s var(--ease) both,e-launch 2.8s 1.6s ease-in-out infinite;animation-delay:calc(var(--d)*90ms + 120ms),1.6s}
+  @keyframes e-launch{50%{box-shadow:inset 0 0 0 1.5px var(--gold-l),0 0 30px -4px rgba(214,177,109,.9)}}
+  .lanc__rays{animation:e-rays 60s linear infinite}
+  @keyframes e-rays{to{transform:rotate(360deg)}}
+  .lanc__book img{animation:e-book 6s ease-in-out infinite}
+  @keyframes e-book{50%{transform:rotateY(-4deg) rotateZ(0deg) translateY(-10px)}}
+  .lanc__seal{animation:e-seal 3s ease-in-out infinite}
+  @keyframes e-seal{50%{transform:rotate(4deg) scale(1.08)}}
+  .js .lanc__sign.rv path{stroke-dashoffset:340;transition:stroke-dashoffset 1.3s var(--ease) .5s}
+  .js .lanc__sign.rv.in path{stroke-dashoffset:0}
+  .lanc__sign.in span{animation:e-pulse 3.2s 1.6s ease-in-out infinite}
+}
+.lanc__seal{right:-20px;top:auto;bottom:16%}
+@media (min-width:820px){.pg-emocoes .logo img{width:380px}.pg-emocoes .hero__in{padding-top:84px;gap:14px}}
+@media (min-width:900px){.lanc__seal{right:-38px;top:auto;bottom:14%}}
+@media (max-width:819px){.pg-emocoes .logo img{width:min(76vw,320px)}.pg-emocoes .hero__in{gap:12px}}
+
+/* itálico com degradê cortava a última letra; selo não cabia no círculo */
+.lanc__t{padding-inline:.1em}.lanc__sign span{padding-inline:.12em}
+.lanc__seal{font-size:.54rem;letter-spacing:.03em}
+@media (min-width:900px){.lanc__t{padding-left:0}.lanc__sign span{padding-left:0}.lanc__seal{font-size:.68rem}}

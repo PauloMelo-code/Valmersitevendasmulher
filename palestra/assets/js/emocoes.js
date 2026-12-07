@@ -90,7 +90,7 @@
   track('view_content');
 
   /* Teste A/B de headline: abra a página com ?h=b para ver a versão B */
-  if (/[?&]h=b\b/.test(location.search)) { $('#headline').textContent = CONFIG.HEADLINE_B; }
+  if (/[?&]h=b\b/.test(location.search) && $('#headline')) { $('#headline').textContent = CONFIG.HEADLINE_B; }
 
   /* Entrada suave dos blocos */
   var rv = $$('.rv');
@@ -364,10 +364,31 @@
         if (document.documentElement.classList.contains('no-motion')) return;
         var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
         c.style.setProperty('--mx', (x * 100) + '%'); c.style.setProperty('--my', (y * 100) + '%');
-        c.style.setProperty('--ry', ((x - .5) * 7) + 'deg'); c.style.setProperty('--rx', ((.5 - y) * 7) + 'deg');
+        c.style.setProperty('--ry', ((x - .5) * 4) + 'deg'); c.style.setProperty('--rx', ((.5 - y) * 4) + 'deg');
       });
       c.addEventListener('pointerenter', function () { c.style.transitionDelay = '0s'; });
       c.addEventListener('pointerleave', function () { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); });
     });
   }
+})();
+
+/* Revisão de motion: cascata dos cartões sem atrasar o hover + luz que segue o cursor no destaque */
+(function () {
+  'use strict';
+  /* depois que o cartão entra, zera o atraso da cascata (senão ele atrasaria hover e destaque) */
+  Array.prototype.forEach.call(document.querySelectorAll('.card.rv'), function (c) {
+    c.addEventListener('transitionend', function end(e) {
+      if (e.target !== c || e.propertyName !== 'opacity') return;
+      c.style.transitionDelay = '0s'; c.removeEventListener('transitionend', end);
+    });
+  });
+  var mk = document.querySelector('.mark');
+  if (!mk || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  var sp = document.createElement('div'), raf = 0, px = 0, py = 0;
+  sp.className = 'mark__spot'; sp.setAttribute('aria-hidden', 'true');
+  mk.insertBefore(sp, mk.firstChild);
+  mk.addEventListener('pointermove', function (e) {
+    var r = mk.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top;
+    if (!raf) raf = requestAnimationFrame(function () { raf = 0; sp.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0)'; });
+  });
 })();
