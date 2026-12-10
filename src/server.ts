@@ -72,8 +72,8 @@ function carregarPasta(pasta: string, trocas: Parameters<typeof aplicarTrocas>[1
 // a pasta da página escolhida em PAGINA sobrepõe index.html, llms.txt e imagens.
 carregarPasta('public');
 if (PAGINA.pasta) carregarPasta(PAGINA.pasta, PAGINA.trocas);
-// Endereço sem ".html" para a política (é o que vai no rodapé, no banner e no cadastro da Meta).
-arquivos.set('/privacidade', arquivos.get('/privacidade.html')!);
+// Endereço sem ".html" para toda página (/privacidade no rodapé e na Meta, /carreira nos anúncios).
+for (const [rota, a] of [...arquivos]) if (rota.endsWith('.html') && rota !== '/index.html') arquivos.set(rota.slice(0, -5), a);
 const hoje = new Date().toISOString().slice(0, 10);
 registrar('/robots.txt', Buffer.from(`User-agent: *\nAllow: /\nDisallow: /painel\nDisallow: /api/\nDisallow: /comprar\nDisallow: /obrigado\n\nSitemap: ${SITE_URL}/sitemap.xml\n`), '.txt');
 registrar('/sitemap.xml', Buffer.from(`<?xml version="1.0" encoding="UTF-8"?>
