@@ -30,6 +30,7 @@ async function fake(responder: (r: Pedido) => [number, unknown]) {
 
 // Estado dos falsos: valor confirmado por pedido, carrinhos/checkouts por pedido e falhas programadas.
 const amount = new Map<string, number>(), carrinhos = new Map<string, number>(), checkouts = new Map<string, number>(), falharCheckout = new Set<string>(), falharGerar = new Set<string>();
+const META_TOKEN = 'token-da-meta-de-teste-1234567890', falharMeta = { n: 0 };
 const somar = (m: Map<string, number>, k: string) => m.set(k, (m.get(k) ?? 0) + 1);
 
 // Bling falso: OAuth (Basic + enable-jwt), contatos, produto, pedidos (por numeroLoja), NF-e e roteiro de situações por pedido.
@@ -109,11 +110,13 @@ async function preparar() {
   });
   const lider = await fake(() => [200, { ok: true }]);
   const bling = await fake(responderBling);
+  const meta = await fake(() => (falharMeta.n-- > 0 ? [500, { error: { message: 'instável' } }] : [200, { events_received: 1 }]));
 
   Object.assign(process.env, {
     INFINITEPAY_HANDLE: 'teste-local', INFINITEPAY_API_URL: ip.url, MELHOR_ENVIO_TOKEN: 'token-de-teste-1234567890', MELHOR_ENVIO_API_URL: me.url,
     ENVIO_MODO: 'nota', ENVIO_APOS_DIAS: '0', LIDER_WEBHOOK_URL: `${lider.url}/aviso`, LIDER_WEBHOOK_SEGREDO: SEGREDO, SITE_URL: 'http://localhost:3999',
     BLING_CLIENT_ID: 'cliente-teste-123', BLING_CLIENT_SECRET: BLING_SEGREDO, BLING_SKU: 'LIVRO-LI', BLING_FORMA_PAGAMENTO_ID: '777', BLING_API_URL: bling.url, BLING_ENVIAR_EMAIL: 'sim',
+    META_CAPI_TOKEN: META_TOKEN, META_API_URL: meta.url,
   });
   const { rotaCheckout } = await import('../src/checkout.ts');
   const db = await import('../src/db.ts');
@@ -134,10 +137,10 @@ async function preparar() {
   const base = `http://127.0.0.1:${(app.address() as AddressInfo).port}`;
 
   const fechar = async () => {
-    for (const s of [app, ip.s, me.s, lider.s, bling.s]) { s.closeAllConnections(); s.close(); }
+    for (const s of [app, ip.s, me.s, lider.s, bling.s, meta.s]) { s.closeAllConnections(); s.close(); }
     await db.pool.end();
   };
-  return { base, ip, me, lider, bling, pedidos, rotina, conta, assinaturaOk, db, fechar };
+  return { base, ip, me, lider, bling, meta, pedidos, rotina, conta, assinaturaOk, db, fechar };
 }
 
 let m: Awaited<ReturnType<typeof preparar>>;
@@ -490,3 +493,75 @@ test('COMPRANDO_ETIQUETA abandonado há mais de 15 min é retomado sem nova inse
   assert.equal((await historico(nsu)).filter((h) => h.acao === 'compra da etiqueta retomada').length, 1);
 });
 
+
+// ---------- Purchase pelo servidor (API de Conversões da Meta) ----------
+const UA = 'Mozilla/5.0 (iPhone) Teste';
+const FBP = 'fb.1.1791000000000.1234567890', FBC = 'fb.1.1791000000000.IwAR0abc_DEF-123';
+async function comprarCom(consentimento: string): Promise<{ nsu: string; email: string; ip: string }> {
+  const email = `meta.${Date.now()}${Math.random().toString(36).slice(2, 6)}@teste.local`, meuIp = `10.1.0.${++ip}`;
+  const r = await fetch(`${m.base}/comprar`, {
+    method: 'POST', redirect: 'manual', body: new URLSearchParams({ ...FORM, email, consentimento }),
+    headers: { 'x-forwarded-for': meuIp, 'user-agent': UA, cookie: `outro=1; _fbp=${FBP}; _fbc=${FBC}` },
+  });
+  assert.equal(r.status, 303);
+  return { nsu: r.headers.get('location')!.split('/').pop()!, email, ip: meuIp };
+}
+const enviosMeta = (nsu: string) => m.meta.recebidos.filter((r) => r.corpo.data?.[0]?.event_id === `compra-${nsu}`);
+
+test('Meta: quem aceitou os cookies gera 1 Purchase pelo servidor, com o mesmo event_id do navegador e sem dado cadastral', { skip: pular }, async () => {
+  const c = await comprarCom('aceito');
+  assert.ok((await status(c.nsu))?.metaConsentimentoEm, 'consentimento guardado no pedido');
+  const pago = await pagar(c.nsu);
+  const p = (await esperar(() => status(c.nsu), (x) => !!x?.metaCompraEm))!;
+  const envios = enviosMeta(c.nsu);
+  assert.equal(envios.length, 1);
+  assert.match(envios[0].caminho, /^\/\d+\/events$/, 'sem token na URL');
+  assert.equal(envios[0].corpo.access_token, META_TOKEN);
+  assert.deepEqual(envios[0].corpo.data[0], {
+    event_name: 'Purchase', event_time: Math.floor(pago!.pagoEm!.getTime() / 1000), event_id: `compra-${c.nsu}`,
+    action_source: 'website', event_source_url: 'http://localhost:3999/obrigado',
+    user_data: { client_ip_address: c.ip, client_user_agent: UA, fbp: FBP, fbc: FBC },
+    custom_data: { currency: 'BRL', value: p.valorCentavos / 100, content_name: 'Liderança Inteligente', order_id: c.nsu },
+  });
+  for (const dado of [c.email, 'Silva', '52998224725', '99999']) assert.ok(!envios[0].cru.includes(dado), `vazou ${dado}`);
+  assert.ok(p.metaCompraEm);
+  assert.equal(p.metaDados, null, 'IP e navegador apagados depois do envio');
+  assert.ok((await historico(c.nsu)).some((h) => h.acao === 'compra enviada à Meta'));
+
+  // Não duplica: webhook repetido, volta ao /obrigado e duas rotinas em paralelo.
+  await webhook({ order_nsu: c.nsu, transaction_nsu: `tx-${c.nsu}`, invoice_slug: `slug-${c.nsu}` });
+  await fetch(`${m.base}/obrigado?order_nsu=${c.nsu}`);
+  await atrasar(c.nsu, 5);
+  await Promise.all([m.rotina.rodarRotina(), m.rotina.rodarRotina()]);
+  assert.equal(enviosMeta(c.nsu).length, 1);
+});
+
+test('Meta: sem aceite dos cookies nada é enviado nem guardado', { skip: pular }, async () => {
+  for (const escolha of ['recusado', '']) {
+    const c = await comprarCom(escolha);
+    const antes = await status(c.nsu);
+    assert.equal(antes?.metaConsentimentoEm, null);
+    assert.equal(antes?.metaDados, null);
+    await pagar(c.nsu);
+    await atrasar(c.nsu, 5);
+    await m.rotina.rodarRotina();
+    assert.equal(enviosMeta(c.nsu).length, 0);
+  }
+  const pg = await (await fetch(`${m.base}/comprar`)).text();
+  assert.ok(pg.includes('name="consentimento"') && pg.includes("localStorage.getItem('lv_consentimento')"), 'o formulário leva a escolha do banner');
+});
+
+test('Meta: falha no envio é retomada pela rotina e para no sucesso', { skip: pular }, async () => {
+  falharMeta.n = 1;
+  const c = await comprarCom('aceito');
+  await pagar(c.nsu);
+  await esperar(() => historico(c.nsu), (l) => l.some((h) => h.acao === 'falha ao enviar compra à Meta'));
+  assert.equal((await status(c.nsu))?.metaCompraEm, null);
+  await atrasar(c.nsu, 5);
+  await m.rotina.rodarRotina();
+  assert.ok((await status(c.nsu))?.metaCompraEm);
+  assert.equal(enviosMeta(c.nsu).length, 2, '1 falhou + 1 ok, mesmo event_id');
+  await atrasar(c.nsu, 5);
+  await m.rotina.rodarRotina();
+  assert.equal(enviosMeta(c.nsu).length, 2);
+});

@@ -23,7 +23,8 @@ export function novoNsu(): string {
   return 'LI-' + [...crypto.randomBytes(10)].map((b) => A[b & 31]).join('');
 }
 
-export async function criarPedido(d: DadosCompra & { pagina: string; valorCentavos: number }): Promise<Pedido> {
+type Meta = Partial<Pick<typeof P.$inferInsert, 'metaConsentimentoEm' | 'metaDados'>>;
+export async function criarPedido(d: DadosCompra & { pagina: string; valorCentavos: number } & Meta): Promise<Pedido> {
   return db.transaction(async (tx) => {
     const [p] = await tx.insert(P).values({ ...d, orderNsu: novoNsu(), modifiedBy: 'comprador' }).returning();
     await tx.insert(H).values({ pedidoId: p.id, quem: 'comprador', acao: 'pedido criado', detalhe: `valor ${reais(d.valorCentavos)}`, modifiedBy: 'comprador' });

@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
-import { bigserial, boolean, check, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { bigserial, boolean, check, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import type { DadosMeta } from './meta.ts';
 
 // Log de eventos da página (append-only). Não tem FK porque não existe tabela-pai:
 // o visitante é anônimo (id gerado no navegador).
@@ -78,6 +79,11 @@ export const paginaVendasPedidos = pgTable(
     // aviso de acesso à plataforma Líder de Impacto
     acessoStatus: text('acesso_status').notNull().default('PENDENTE'), acessoErro: text('acesso_erro'),
     acessoEm: timestamp('acesso_em', { withTimezone: true }), acessoTentativas: integer('acesso_tentativas').notNull().default(0),
+    // Meta (API de Conversões): preenchidos só para quem aceitou os cookies. metaDados (IP, navegador, _fbp/_fbc)
+    // é apagado assim que o Purchase é enviado, ou em 14 dias.
+    metaConsentimentoEm: timestamp('meta_consentimento_em', { withTimezone: true }),
+    metaDados: jsonb('meta_dados').$type<DadosMeta>(),
+    metaCompraEm: timestamp('meta_compra_em', { withTimezone: true }), metaTentativas: integer('meta_tentativas').notNull().default(0),
     ...auditoria('comprador'),
   },
   (t) => [

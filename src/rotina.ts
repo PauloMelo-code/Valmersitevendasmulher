@@ -6,6 +6,7 @@ import { db, erroSemDados, pool } from './db.ts';
 import { checarPagamento, INFINITEPAY, reciboOk, regraConfirmacao } from './infinitepay.ts';
 import { avisarLider, LIDER, liderLigado } from './lider.ts';
 import * as ME from './melhorenvio.ts';
+import { enviarPurchase, metaLigada } from './meta.ts';
 import { emMaos, PAGINAS_EM_MAOS } from './pagina.ts';
 import { anotar, em, mais1, mudar, PAGOS, porNsu, reais, type Pedido } from './pedidos.ts';
 import { paginaVendasPedidos as P, paginaVendasPedidosHistorico as H, type StatusPedido } from './schema.ts';
@@ -86,7 +87,10 @@ export async function confirmarPagamento(nsu: string, dica: Dica = {}): Promise<
     return p.status;
   }
   const atual = await porNsu(nsu);
-  if (ganhou && atual) enviarAcesso(atual).catch((e) => console.error(`acesso ${nsu}:`, erroSemDados(e)));
+  if (ganhou && atual) {
+    enviarAcesso(atual).catch((e) => console.error(`acesso ${nsu}:`, erroSemDados(e)));
+    enviarCompra(atual).catch((e) => console.error(`meta ${nsu}:`, erroSemDados(e)));
+  }
   return atual?.status ?? null;
 }
 
@@ -103,6 +107,30 @@ export async function enviarAcesso(p: Pedido): Promise<void> {
   if (erro) console.warn(`acesso ${p.orderNsu}: ${erro}`);
   await mudar(p.id, undefined, erro ? { acessoStatus: 'ERRO', acessoErro: erro } : { acessoStatus: 'ENVIADO', acessoErro: null, acessoEm: new Date() },
     'sistema', erro ? 'falha no aviso de acesso' : 'aviso de acesso enviado', erro || null);
+}
+
+// Purchase para a Meta. A tentativa é reivindicada como no aviso de acesso; a Meta recusa evento com mais de 7 dias.
+const PRAZO_META = 6.9 * 24 * HORA;
+export async function enviarCompra(p: Pedido): Promise<void> {
+  const { metaDados, pagoEm } = p;
+  if (!metaLigada() || !p.metaConsentimentoEm || p.metaCompraEm || !metaDados || !pagoEm || !PAGOS.includes(p.status)
+    || p.metaTentativas >= 10 || Date.now() - pagoEm.getTime() > PRAZO_META) return;
+  const minha = and(isNull(P.metaCompraEm), eq(P.metaTentativas, p.metaTentativas));
+  if (!(await mudar(p.id, minha, { metaTentativas: p.metaTentativas + 1 }, 'sistema', null))) return;
+  const erro = await enviarPurchase({ ...p, pagoEm, metaDados });
+  if (erro) console.warn(`meta ${p.orderNsu}: ${erro}`);
+  await mudar(p.id, undefined, erro ? {} : { metaCompraEm: new Date(), metaDados: null },
+    'sistema', erro ? 'falha ao enviar compra à Meta' : 'compra enviada à Meta', erro || null);
+}
+
+async function compras() {
+  // Pedido nunca pago ou nunca enviado não guarda IP e navegador para sempre.
+  await db.update(P).set({ metaDados: null, updatedAt: new Date(), modifiedBy: 'sistema' })
+    .where(and(isNotNull(P.metaDados), lt(P.createdAt, new Date(Date.now() - 14 * 24 * HORA))));
+  if (!metaLigada()) return;
+  const ps = await db.select().from(P).where(and(vivo, em(...PAGOS), isNotNull(P.metaDados), isNull(P.metaCompraEm), lt(P.metaTentativas, 10),
+    gt(P.pagoEm, new Date(Date.now() - PRAZO_META)), lt(P.updatedAt, new Date(Date.now() - 60_000)))).limit(100);
+  for (const p of ps) await enviarCompra(p);
 }
 
 // Retomadas: pedido parado no meio (processo caiu) volta a andar pelos ids já gravados. Cada passo grava no pedido
@@ -293,7 +321,7 @@ async function rastreios() {
 // ponytail: trava global por advisory lock numa conexão dedicada: só um dos dois containers roda a rotina por vez.
 // Se a conexão cair no meio, a trava solta e o outro pode entrar; os UPDATEs condicionais seguram a compra dupla.
 const TRAVA = 741_903_311;
-const PASSOS: [string, () => Promise<void>][] = [['reconfirmar', reconfirmar], ['avisos', avisos], ['bling', BC.renovarDiario], ['envios', envios], ['rastreios', rastreios]];
+const PASSOS: [string, () => Promise<void>][] = [['reconfirmar', reconfirmar], ['avisos', avisos], ['meta', compras], ['bling', BC.renovarDiario], ['envios', envios], ['rastreios', rastreios]];
 
 export async function rodarRotina(): Promise<boolean> {
   const c = await pool.connect();

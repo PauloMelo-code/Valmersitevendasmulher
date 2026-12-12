@@ -5,6 +5,7 @@ import { fim, html, ir, lerCorpo, mesmaOrigem } from './http.ts';
 import { and, isNull } from 'drizzle-orm';
 import { erroSemDados } from './db.ts';
 import { criarLink, INFINITEPAY, lerCupom, precoAgora, precoComCupom, reciboOk } from './infinitepay.ts';
+import { dadosDoNavegador } from './meta.ts';
 import { NOME_PAGINA, PAGINA } from './pagina.ts';
 import { anotar, criarPedido, em, mudar, porNsu, type Pedido } from './pedidos.ts';
 import { confirmarPagamento } from './rotina.ts';
@@ -174,7 +175,7 @@ function paginaCompra(f: URLSearchParams, erros: Partial<Record<Campo, string>> 
     ${campo('nome')}${campo('email')}<div class="lin">${campo('celular')}${campo('cpf')}</div>
     <div class="lin">${campo('cep')}${selUf}</div>${campo('rua')}
     <div class="lin">${campo('numero')}${campo('complemento')}</div><div class="lin">${campo('bairro')}${campo('cidade')}</div>
-    ${ocultos}${cupom ? `<input type="hidden" name="cupom" value="${esc(cupom)}">` : ''}
+    ${ocultos}${cupom ? `<input type="hidden" name="cupom" value="${esc(cupom)}">` : ''}<input type="hidden" name="consentimento">
     <button class="enviar" type="submit">${CADEADO}<span>Continuar para o pagamento</span></button>
     <div class="pagto" aria-label="Formas de pagamento"><span>Pix</span><span>Cartão de crédito</span><span>Até 12x</span></div>
     <p class="seguro">No próximo passo você paga no ambiente seguro da InfinitePay. Seus dados são usados só para este pedido, conforme a <a href="/privacidade">política de privacidade</a>.
@@ -194,7 +195,7 @@ function paginaCompra(f: URLSearchParams, erros: Partial<Record<Campo, string>> 
       aviso.textContent='';(f.elements.rua.value?f.elements.numero:f.elements.rua).focus();
     }).catch(function(){aviso.textContent='Não encontramos este CEP. Preencha o endereço abaixo.'});
   });
-  f.addEventListener('submit',function(){try{f.elements.visitante.value=localStorage.getItem('lv_id')||''}catch(e){}b.disabled=true;b.lastChild.textContent='Indo para o pagamento...'});
+  f.addEventListener('submit',function(){try{f.elements.visitante.value=localStorage.getItem('lv_id')||'';f.elements.consentimento.value=localStorage.getItem('lv_consentimento')||''}catch(e){}b.disabled=true;b.lastChild.textContent='Indo para o pagamento...'});
   addEventListener('pageshow',function(){b.disabled=false;b.lastChild.textContent='Continuar para o pagamento'});
 })();
 </script>
@@ -255,7 +256,9 @@ async function comprar(req: http.IncomingMessage, res: http.ServerResponse) {
   const cupom = lerCupom(form.get('cupom'));
   let p: Pedido;
   try {
-    p = await criarPedido({ ...dados, pagina: NOME_PAGINA, valorCentavos: precoComCupom(cupom) });
+    // LGPD: só quem aceitou os cookies no banner tem os dados guardados para o Purchase enviado pelo servidor.
+    const meta = form.get('consentimento') === 'aceito' ? { metaConsentimentoEm: new Date(), metaDados: dadosDoNavegador(req, ipDe(req)) } : {};
+    p = await criarPedido({ ...dados, pagina: NOME_PAGINA, valorCentavos: precoComCupom(cupom), ...meta });
   } catch (e) {
     console.error('checkout: falha ao gravar o pedido:', erroSemDados(e)); // nunca o erro cru: ele traz os dados do comprador
     return html(res, 503, mensagem('Não conseguimos registrar seu pedido', '<p>Tivemos uma falha momentânea. Volte e tente de novo em alguns instantes.</p>'));
