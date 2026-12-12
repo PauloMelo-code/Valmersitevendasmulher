@@ -25,8 +25,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="image" href="assets/img/livro-lideranca-inteligente.webp" type="image/webp">
 <!-- Títulos: Sentient. Texto: Inter, substituta da Nimbus Sans enquanto não houver licença web. -->
-<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=sentient@500,700,501,701&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<!-- Fontes sem travar a primeira pintura (LCP): carregam como "print" e viram "all" ao chegar; até lá vale o fallback do sistema. -->
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=sentient@500,700,501,701&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=sentient@500,700,501,701&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
 <link rel="stylesheet" href="css/style.css">
 <script src="js/config.js"></script>
 </head>
@@ -49,6 +51,7 @@
       <p class="urg-pill"><i></i>Por tempo limitado</p>
       <p class="lv-preco"><span>Programa completo por</span> <strong>R$ 127</strong></p>
       <a class="btn js-buy btn--xl h-btn" href="/comprar" data-block="hero">Quero o Programa completo</a>
+      <p class="lv-parc">ou em até <b>12x de R$ 12,70</b> no cartão · Pix</p>
       <p class="selo-envio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a2 2 0 100-4 2 2 0 000 4zM17.5 19a2 2 0 100-4 2 2 0 000 4z"/></svg>Livro físico enviado para sua casa</p>
     </div>
     <figure class="lv-livro h-anim h-4">
@@ -330,7 +333,8 @@
       <div class="acc-item"><h3><button type="button" aria-expanded="false">Qual é o prazo de entrega do livro?</button></h3><div class="acc-p"><div><p>O livro é enviado no dia seguinte à compra. O prazo de chegada depende da sua região.</p></div></div></div>
       <div class="acc-item"><h3><button type="button" aria-expanded="false">Tem frete?</button></h3><div class="acc-p"><div><p>Não. O envio é gratuito para todo o Brasil.</p></div></div></div>
       <div class="acc-item"><h3><button type="button" aria-expanded="false">Quando recebo o acesso às aulas e aos manuais?</button></h3><div class="acc-p"><div><p>Logo após a confirmação do pagamento, no seu e-mail. Você começa antes de o livro chegar.</p></div></div></div>
-      <div class="acc-item"><h3><button type="button" aria-expanded="false">Quais são as formas de pagamento?</button></h3><div class="acc-p"><div><p>Pix ou cartão.</p></div></div></div>
+      <div class="acc-item"><h3><button type="button" aria-expanded="false">Quais são as formas de pagamento?</button></h3><div class="acc-p"><div><p>Pix ou cartão de crédito em até 12x de R$ 12,70. O pagamento é feito no ambiente seguro da InfinitePay.</p></div></div></div>
+      <div class="acc-item"><h3><button type="button" aria-expanded="false">E se não for para mim?</button></h3><div class="acc-p"><div><p>Você tem garantia de 7 dias. Escreva para <a href="mailto:editorasignature@gmail.com">editorasignature@gmail.com</a> pedindo o reembolso e devolvemos o valor pago.</p></div></div></div>
     </div>
   </div>
 </section>
