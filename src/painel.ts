@@ -4,7 +4,10 @@ import { SEMANA, ddmm, esc, fmtPct, funil, graficoBarras, graficoLinha, mapaCalo
 import { icone, type NomeIcone } from './icones.ts';
 import { ESTILO } from './painel-estilo.ts';
 import { PAGINAS, type NomePagina } from './pagina.ts';
+import type { VendaNova } from './pedidos.ts';
 import type { Tema } from './tema.ts';
+
+export const COOKIE_VENDAS = 'vendas_visto';
 
 type Tom = 'azul' | 'violeta' | 'ambar' | 'verde' | 'rosa' | 'ceu' | 'neutro';
 const chip = (i: NomeIcone, tom: Tom, tam = '') => `<span class="chip ${tam} t-${tom}">${icone(i, 'duotone')}</span>`;
@@ -66,6 +69,19 @@ function tabelaGrupo(f: Filtro, d: Dimensao, linhas: Grupo[], total: number): st
     <td>${tempo(l.tempo_medio)}</td><td>${fmtPct(pct(l.leram75, l.visitantes))}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
+// Aviso de venda nova: fica até marcar como visto (botão Ok ou Ver pedidos), que grava o instante da renderização.
+function avisoVendas(v: VendaNova[]): string {
+  if (!v.length) return '';
+  const brl = (c: number) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const quando = (d: Date | null) => (d ? new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(d).replace(',', ' às') : '');
+  const total = v.reduce((s, x) => s + Number(x.valor), 0);
+  const lista = v.slice(0, 3).map((x) => `<li><b>${esc(x.nome.trim().split(/\s+/)[0])}</b> · ${brl(Number(x.valor))} · ${quando(x.pagoEm)}</li>`).join('');
+  return `<section class="cartao aviso-venda" id="aviso-venda" role="status">${chip('dinheiro', 'verde')}<div class="txt">
+    <p class="t">${v.length === 1 ? '1 venda nova' : `${num(v.length)} vendas novas`} desde a sua última visita · ${brl(total)}</p>
+    <ul>${lista}${v.length > 3 ? `<li>e mais ${num(v.length - 3)}</li>` : ''}</ul></div>
+    <div class="acoes"><a class="bt bt-contorno" href="/painel/pedidos" data-visto>Ver pedidos</a><button type="button" class="bt bt-neutro" data-visto>Ok, vi</button></div></section>`;
+}
+
 // Barra do topo comum aos painéis (visitas e pedidos), com o seletor de tema.
 export function barraPainel(usuario: string, aba: 'visitas' | 'pedidos' | 'bling', extra = ''): string {
   const link = (a: typeof aba, href: string, txt: string) => `<a class="bt ${aba === a ? 'bt-contorno' : 'bt-neutro'}" href="${href}"${aba === a ? ' aria-current="page"' : ''}>${txt}</a>`;
@@ -83,7 +99,7 @@ export const SCRIPT_TEMA = `document.getElementById('tema').addEventListener('cl
     h.dataset.theme=n;document.cookie='tema='+n+'; path=/painel; max-age=31536000; samesite=lax'+(location.protocol==='https:'?'; secure':'');
   });`;
 
-export function renderPainel(p: Painel, f: Filtro, ctx: { usuario: string; tema: Tema }): string {
+export function renderPainel(p: Painel, f: Filtro, ctx: { usuario: string; tema: Tema; vendas?: VendaNova[]; agora?: number }): string {
   const r = p.resumo, a = p.anterior, ant = periodoAnterior(f);
   const taxa = pct(r.clicaram, r.visitantes), taxaAnt = pct(a.clicaram, a.visitantes);
   const mini = miniBarras(p.dias, p.diasAnteriores);
@@ -164,7 +180,7 @@ export function renderPainel(p: Painel, f: Filtro, ctx: { usuario: string; tema:
        <div class="g-2">${abas}<div class="col-dir">${botoes}${ajuda}</div></div>`;
 
   return `<!doctype html><html lang="pt-BR" data-theme="${ctx.tema}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow"><title>Painel · Liderança Inteligente</title><link rel="icon" href="/img/livro-lideranca-inteligente.jpg">
+<meta name="robots" content="noindex,nofollow"><title>${ctx.vendas?.length ? `(${ctx.vendas.length}) ` : ''}Painel · Liderança Inteligente</title><link rel="icon" href="/img/livro-lideranca-inteligente.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>${ESTILO}
@@ -179,6 +195,7 @@ ${barraPainel(ctx.usuario, 'visitas', `<span class="vivo num" title="Pessoas com
     <p>${intervalo(f.de, f.ate)} · comparado com ${intervalo(ant.de, ant.ate)} · atualizado às ${agora}</p></div></div>
     <div class="acoes"><a class="bt bt-contorno" href="/painel/exportar.csv${esc(urlCom(f))}">${icone('baixar')}Exportar CSV</a>
       <a class="bt bt-neutro" href="/" target="_blank" rel="noopener">${icone('abrir')}Ver página</a></div></div>
+  ${avisoVendas(ctx.vendas ?? [])}
   ${filtros(f, p)}
   <div class="pilha">${kpis}${faixa}${conteudo}${vazio ? ajuda : ''}</div>
 </main>
@@ -191,6 +208,10 @@ ${barraPainel(ctx.usuario, 'visitas', `<span class="vivo num" title="Pessoas com
   document.addEventListener('click',function(e){var d=document.querySelector('details.mais[open]');if(d&&!d.contains(e.target))d.removeAttribute('open')});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){var d=document.querySelector('details.mais[open]');if(d){d.removeAttribute('open');d.querySelector('summary').focus()}}});
   ${SCRIPT_TEMA}
+  document.querySelectorAll('[data-visto]').forEach(function(b){b.addEventListener('click',function(){
+    document.cookie='${COOKIE_VENDAS}=${ctx.agora ?? 0}; path=/painel; max-age=31536000; samesite=lax'+(location.protocol==='https:'?'; secure':'');
+    if(b.tagName==='BUTTON'){document.getElementById('aviso-venda').remove();document.title=document.title.replace(/^[(][0-9]+[)] /,'')}
+  })});
   document.querySelectorAll('[data-copiar]').forEach(function(b){b.addEventListener('click',function(){
     if(!navigator.clipboard)return;navigator.clipboard.writeText(b.dataset.copiar).then(function(){var o=b.innerHTML;b.innerHTML=${JSON.stringify(icone('ok'))};b.title='Copiado';setTimeout(function(){b.innerHTML=o;b.title='Copiar'},1600)});
   })});

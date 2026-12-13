@@ -131,7 +131,7 @@ details.mais summary{list-style:none}details.mais summary::-webkit-details-marke
 .faixa span{font-size:12.5px;color:var(--suave)}.faixa small{display:block;font-size:11.5px;color:var(--apagado)}
 
 /* abas e segmentos de gráfico (CSS puro com rádios) */
-.abas-nav{display:flex;gap:4px;overflow-x:auto;padding:10px 12px;border-bottom:1px solid var(--borda);scrollbar-width:none}
+.abas-nav{display:flex;flex-wrap:wrap;gap:4px;padding:10px 12px;border-bottom:1px solid var(--borda)}
 .abas-nav label{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:9px;font-size:13px;color:var(--suave);cursor:pointer;white-space:nowrap}
 .abas-nav label:hover{background:var(--superficie-2);color:var(--texto)}
 .abas-nav label svg{font-size:16px}
@@ -188,17 +188,22 @@ details.mais summary{list-style:none}details.mais summary::-webkit-details-marke
 .vazio{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:48px 24px;border:1px dashed var(--borda-forte);border-radius:var(--raio);background:color-mix(in oklab,var(--superficie) 50%,transparent)}
 .vazio p{margin:0}.vazio .t{font-weight:600}.vazio .s{color:var(--suave);max-width:420px;font-size:13px}
 .vazio-mini{padding:28px 20px;text-align:center;color:var(--apagado);font-size:13px}
+.aviso-venda{display:flex;align-items:center;gap:14px;padding:16px 20px;margin-bottom:16px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tom-verde) 45%,transparent),var(--sombra-cartao)}
+.aviso-venda .txt{flex:1;min-width:0}.aviso-venda .t{margin:0 0 4px;font-weight:600;font-size:15px;color:var(--texto)}
+.aviso-venda ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--suave)}.aviso-venda ul b{color:var(--texto);font-weight:600}
+.aviso-venda .acoes{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:640px){.aviso-venda{flex-wrap:wrap}.aviso-venda .acoes{width:100%}}
 .ajuda{display:flex;gap:14px;padding:18px 20px;align-items:flex-start}.ajuda>div{flex:1;min-width:0}
 .ajuda p{margin:0 0 6px;color:var(--suave);font-size:13px;line-height:1.6}.ajuda p b{color:var(--texto);font-weight:600}
 .codigo{display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px 6px 6px 12px;border-radius:10px;background:var(--fundo);border:1px solid var(--borda)}
-.codigo code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;font:12px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--texto)}
+.codigo code{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.5;font:12px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--texto)}
 .rodape{padding:8px 0 40px;color:var(--apagado);font-size:12px;text-align:center}
 
 @media (max-width:1100px){.g-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.g-2{grid-template-columns:minmax(0,1fr)}
   .faixa{grid-template-columns:repeat(2,minmax(0,1fr))}.faixa>div:nth-child(3){border-left:0}.faixa>div:nth-child(n+3){border-top:1px solid var(--borda)}}
 @media (max-width:767px){
   .cont{padding:0 16px}body{background-attachment:scroll}
-  .conta-nome,.vivo span,.logo small,.logo-txt{display:none}.vivo{padding:0 8px;gap:6px}.nav-p .bt{padding:0 7px}
+  .conta-nome,.vivo span,.logo small,.logo-txt{display:none}.vivo{padding:0 8px;gap:6px}.nav-p{gap:2px}.nav-p .bt{padding:0 5px;font-size:13px}
   .barra-in{gap:10px}.dir{gap:6px}.conta{padding-left:6px}.conta .avatar{display:none}
   .nav-p{min-width:0;overflow-x:auto;scrollbar-width:none} /* 3 abas + tema + sair cabem em 390 px; se faltar espaço, as abas rolam */
   .cabecalho{padding:20px 0 16px}.cab-esq .chip{display:none}.cab-esq p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

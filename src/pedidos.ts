@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { and, count, desc, eq, inArray, isNotNull, isNull, notInArray, sql, type SQL } from 'drizzle-orm';
+import { and, count, desc, eq, gt, inArray, isNotNull, isNull, notInArray, sql, type SQL } from 'drizzle-orm';
 import type { PgColumn, PgUpdateSetSource } from 'drizzle-orm/pg-core';
 import { celulaCsv } from './consultas.ts';
 import { db } from './db.ts';
@@ -37,6 +37,12 @@ export async function porNsu(nsu: string): Promise<Pedido | undefined> {
   const [p] = await db.select().from(P).where(and(eq(P.orderNsu, nsu), eq(P.isDeleted, false)));
   return p;
 }
+
+// Vendas pagas depois de um instante: aviso de venda nova ao abrir o painel.
+export const vendasDesde = (desde: Date) => db
+  .select({ nome: P.nome, valor: sql<number>`coalesce(${P.valorPagoCentavos}, ${P.valorCentavos})`, pagoEm: P.pagoEm })
+  .from(P).where(and(eq(P.isDeleted, false), inArray(P.status, PAGOS), gt(P.pagoEm, desde))).orderBy(desc(P.pagoEm)).limit(50);
+export type VendaNova = Awaited<ReturnType<typeof vendasDesde>>[number];
 
 export const em = (...s: StatusPedido[]) => inArray(P.status, s);
 export const mais1 = (c: PgColumn) => sql`${c} + 1`;

@@ -13,8 +13,9 @@ import { INFINITEPAY } from './infinitepay.ts';
 import { aplicarTrocas, NOME_PAGINA, PAGINA } from './pagina.ts';
 import { COOKIE_TEMA, lerTema } from './tema.ts';
 import { renderLogin } from './login.ts';
-import { renderPainel } from './painel.ts';
+import { COOKIE_VENDAS, renderPainel } from './painel.ts';
 import { rotaPedidos } from './painel-pedidos.ts';
+import { vendasDesde } from './pedidos.ts';
 import { rotaBling } from './painel-bling.ts';
 import { iniciarRotina } from './rotina.ts';
 import { bloqueado, chaveDe, COOKIE, credenciaisOk, criarSessao, lerCookie, registrarFalha, sessaoValida } from './sessao.ts';
@@ -157,7 +158,10 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/painel' || url.pathname === '/painel/') {
       if (!logado(req)) return ir(res, '/painel/entrar');
       const f = lerFiltro(url.searchParams);
-      return html(res, 200, renderPainel(await carregarPainel(f), f, { usuario: USUARIO, tema: tema(req) }), req);
+      // Venda nova = paga depois da última vez que o aviso foi marcado como visto (sem cookie: últimas 24 h).
+      const visto = Number(lerCookie(req.headers.cookie, COOKIE_VENDAS)) || Date.now() - 86_400_000;
+      const [painel, vendas] = await Promise.all([carregarPainel(f), vendasDesde(new Date(visto))]);
+      return html(res, 200, renderPainel(painel, f, { usuario: USUARIO, tema: tema(req), vendas, agora: Date.now() }), req);
     }
     if (url.pathname === '/painel/exportar.csv') {
       if (!logado(req)) return ir(res, '/painel/entrar');
