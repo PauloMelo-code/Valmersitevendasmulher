@@ -85,9 +85,16 @@ input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 
 .pagto{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 0}
 .pagto span{padding:6px 12px;border-radius:999px;border:1px solid rgba(147,160,189,.3);color:#D5DCEA;font-size:13px;font-weight:600}
 .vendedor{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--linha);color:var(--mut);font-size:13px;text-align:center}.vendedor b{color:#D5DCEA;font-weight:600}
+.prod .por{display:flex;align-items:center;gap:8px}.prod .por img{width:28px;height:28px;border-radius:50%;object-fit:cover;box-shadow:none}
+.pag-seguro{display:flex;gap:12px;align-items:flex-start;margin:14px 0 0;padding:12px 14px;border-radius:12px;border:1px solid rgba(155,227,181,.25);background:rgba(155,227,181,.06);font-size:14px}
+.pag-seguro svg{flex:none;margin-top:3px;color:#9BE3B5}.pag-seguro b{display:block;font-size:15px}.pag-seguro p{margin:2px 0 0;color:var(--mut)}
+[hidden]{display:none!important}
 @media (min-width:560px){.lin{grid-template-columns:repeat(2,minmax(0,1fr))}.lin.l3{grid-template-columns:1.4fr .8fr 1fr}}
 @media (min-width:900px){main{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start;padding-top:40px}.oferta{position:sticky;top:24px}h1{font-size:30px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}`;
+
+// Foto do Valmer no resumo (rosto conhecido passa confiança); a página das mulheres não tem a foto dele.
+const FOTO_AUTOR = NOME_PAGINA === 'mulheres' ? null : '/assets/img/valmer-albuquerque.webp';
 
 const OK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
@@ -112,9 +119,9 @@ type Def = { rotulo: string; attrs: string; dica?: string };
 const CAMPOS: Record<Exclude<Campo, 'uf'>, Def> = {
   nome: { rotulo: 'Nome completo', attrs: 'autocomplete="name" maxlength="100" autocapitalize="words"' },
   email: { rotulo: 'E-mail', attrs: 'type="email" autocomplete="email" inputmode="email" maxlength="120" autocapitalize="off" spellcheck="false"', dica: 'O acesso ao treinamento chega neste e-mail.' },
-  celular: { rotulo: 'Celular com DDD', attrs: 'type="tel" autocomplete="tel-national" inputmode="tel" maxlength="20" placeholder="(44) 99999-8888"' },
+  celular: { rotulo: 'Celular com DDD', attrs: 'type="tel" autocomplete="tel-national" inputmode="tel" maxlength="20" placeholder="(44) 99999-8888"', dica: 'A transportadora usa para a entrega.' },
   cpf: { rotulo: 'CPF', attrs: 'inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00"', dica: 'Exigido para emitir a nota fiscal do livro.' },
-  cep: { rotulo: 'CEP', attrs: 'inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"', dica: '' },
+  cep: { rotulo: 'CEP', attrs: 'inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"', dica: 'Com o CEP, preenchemos o endereço para você. <a href="https://buscacepinter.correios.com.br" target="_blank" rel="noopener">Não sei meu CEP</a>' },
   rua: { rotulo: 'Rua', attrs: 'autocomplete="address-line1" maxlength="120"' },
   numero: { rotulo: 'Número', attrs: 'maxlength="10"' },
   complemento: { rotulo: 'Complemento <small>(opcional)</small>', attrs: 'autocomplete="address-line2" maxlength="60" placeholder="Apto, bloco, sala"' },
@@ -123,7 +130,7 @@ const CAMPOS: Record<Exclude<Campo, 'uf'>, Def> = {
 };
 
 // Ordem dos campos na tela (o Estado vem logo após o CEP): o foco vai para o primeiro erro visível.
-const ORDEM: Campo[] = ['nome', 'email', 'celular', 'cpf', 'cep', 'uf', 'rua', 'numero', 'complemento', 'bairro', 'cidade'];
+const ORDEM: Campo[] = ['nome', 'email', 'celular', 'cpf', 'cep', 'rua', 'numero', 'complemento', 'bairro', 'cidade', 'uf'];
 
 function paginaCompra(f: URLSearchParams, erros: Partial<Record<Campo, string>> = {}): string {
   const primeiro = ORDEM.find((k) => erros[k]);
@@ -151,7 +158,7 @@ function paginaCompra(f: URLSearchParams, erros: Partial<Record<Campo, string>> 
 <section class="oferta" aria-labelledby="t-oferta">
   <p class="rot">Resumo do pedido</p>
   <div class="prod"><img src="/img/livro-lideranca-inteligente.jpg" alt="Livro Liderança Inteligente, de Valmer Albuquerque" width="84" height="120">
-  <div><h1 id="t-oferta">Liderança Inteligente</h1><p>de Valmer Albuquerque · Editora Signature</p></div></div>
+  <div><h1 id="t-oferta">Liderança Inteligente</h1><p class="por">${FOTO_AUTOR ? `<img src="${FOTO_AUTOR}" alt="" width="28" height="28">` : ''}de Valmer Albuquerque · Editora Signature</p></div></div>
   <ul class="linhas">
     <li><span>${OK}Livro físico Liderança Inteligente</span></li>
     <li><span>${OK}Líder na Prática · 15 aulas online</span></li>
@@ -173,29 +180,31 @@ function paginaCompra(f: URLSearchParams, erros: Partial<Record<Campo, string>> 
   <h2 id="t-dados">${PAGINA.emMaos ? 'Seus dados' : 'Seus dados para entrega'}</h2>${resumo}
   <form id="compra" method="post" action="/comprar" novalidate class="grade">
     ${campo('nome')}${campo('email')}<div class="lin">${campo('celular')}${campo('cpf')}</div>
-    <div class="lin">${campo('cep')}${selUf}</div>${campo('rua')}
-    <div class="lin">${campo('numero')}${campo('complemento')}</div><div class="lin">${campo('bairro')}${campo('cidade')}</div>
+    ${campo('cep')}
+    <div id="endereco" class="grade">${campo('rua')}<div class="lin">${campo('numero')}${campo('complemento')}</div>${campo('bairro')}<div class="lin">${campo('cidade')}${selUf}</div></div>
     ${ocultos}${cupom ? `<input type="hidden" name="cupom" value="${esc(cupom)}">` : ''}<input type="hidden" name="consentimento">
     <button class="enviar" type="submit">${CADEADO}<span>Continuar para o pagamento</span></button>
-    <div class="pagto" aria-label="Formas de pagamento"><span>Pix</span><span>Cartão de crédito</span><span>Até 12x</span></div>
-    <p class="seguro">No próximo passo você paga no ambiente seguro da InfinitePay. Seus dados são usados só para este pedido, conforme a <a href="/privacidade">política de privacidade</a>.
+    <div class="pag-seguro">${CADEADO}<div><b>Pagamento seguro pela InfinitePay</b><p>Pix ou cartão em até 12x. No próximo passo você paga no ambiente da InfinitePay: os dados do cartão não passam por este site.</p></div></div>
+    <p class="seguro">Seus dados são usados só para este pedido e para a nota fiscal, conforme a <a href="/privacidade">política de privacidade</a>.
     <a href="/privacidade" class="js-preferencias">Preferências de cookies</a></p>
     <p class="vendedor">Vendido por <b>${esc(EMPRESA.RAZAO)}</b> · CNPJ ${esc(EMPRESA.CNPJ)}<br>Dúvidas: <a href="mailto:${esc(EMPRESA.CONTATO)}">${esc(EMPRESA.CONTATO)}</a></p>
   </form>
 </section></main>
 <script>
 (function(){
-  var f=document.getElementById('compra'),b=f.querySelector('.enviar'),aviso=document.getElementById('d-cep');
+  var f=document.getElementById('compra'),b=f.querySelector('.enviar'),aviso=document.getElementById('d-cep'),end=document.getElementById('endereco');
+  // Formulário mais curto: o endereço só aparece depois do CEP (sem JS, ou voltando com erro/dados, aparece direto).
+  if(!f.elements.rua.value&&!f.elements.cidade.value&&!end.querySelector('[aria-invalid]'))end.hidden=true;
   function por(n,v){var el=f.elements[n];if(el.dataset.auto||(!el.value&&v)){el.value=v||'';el.dataset.auto=v?'1':''}}
   f.elements.cep.addEventListener('input',function(){
     var d=this.value.replace(/\\D/g,'');if(d.length!==8)return;
     aviso.textContent='Buscando o endereço...';
     fetch('https://viacep.com.br/ws/'+d+'/json/').then(function(r){return r.json()}).then(function(j){
       if(j.erro)throw 0;por('rua',j.logradouro);por('bairro',j.bairro);por('cidade',j.localidade);por('uf',j.uf);
-      aviso.textContent='';(f.elements.rua.value?f.elements.numero:f.elements.rua).focus();
-    }).catch(function(){aviso.textContent='Não encontramos este CEP. Preencha o endereço abaixo.'});
+      aviso.textContent='';end.hidden=false;(f.elements.rua.value?f.elements.numero:f.elements.rua).focus();
+    }).catch(function(){end.hidden=false;aviso.textContent='Não encontramos este CEP. Preencha o endereço abaixo.'});
   });
-  f.addEventListener('submit',function(){try{f.elements.visitante.value=localStorage.getItem('lv_id')||'';f.elements.consentimento.value=localStorage.getItem('lv_consentimento')||''}catch(e){}b.disabled=true;b.lastChild.textContent='Indo para o pagamento...'});
+  f.addEventListener('submit',function(){end.hidden=false;try{f.elements.visitante.value=localStorage.getItem('lv_id')||'';f.elements.consentimento.value=localStorage.getItem('lv_consentimento')||''}catch(e){}b.disabled=true;b.lastChild.textContent='Indo para o pagamento...'});
   addEventListener('pageshow',function(){b.disabled=false;b.lastChild.textContent='Continuar para o pagamento'});
 })();
 </script>
