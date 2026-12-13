@@ -958,7 +958,8 @@ a.faixa-topo{display:flex;align-items:center;justify-content:center;gap:10px;tex
   .lv-hero .h1-caps .l4{animation:linha-sobe .7s cubic-bezier(.2,.7,.2,1) .48s both,ouro-vivo 5s linear 1s infinite}
   .lv-hero .h1-caps::after{animation:risco-abre .8s ease-out .9s both}
 }
-@keyframes linha-sobe{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+/* Título nasce visível (só desliza): opacidade 0 atrasava a LCP do PageSpeed em ~1,2 s. */
+@keyframes linha-sobe{from{transform:translateY(22px)}to{transform:none}}
 @keyframes risco-abre{from{scale:0 1}to{scale:1 1}}
 
 /* para quem é: os cartões 2, 3 e 4 têm menos texto, então a letra cresce para ficarem uniformes */
