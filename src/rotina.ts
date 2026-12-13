@@ -11,6 +11,7 @@ import { emMaos, PAGINAS_EM_MAOS } from './pagina.ts';
 import { anotar, em, mais1, mudar, PAGOS, porNsu, reais, type Pedido } from './pedidos.ts';
 import { paginaVendasPedidos as P, paginaVendasPedidosHistorico as H, type StatusPedido } from './schema.ts';
 import { chaveNfe } from './validar.ts';
+import { avisarWhats, textoAviso, whatsLigado } from './whatsapp.ts';
 
 // Tudo que gasta dinheiro ou muda estado fora daqui: confirmação de pagamento, aviso de acesso, etiqueta e rastreio.
 // Dois containers rodam este código no mesmo Postgres: cada passo reivindica o pedido com UPDATE condicional antes de agir.
@@ -90,8 +91,18 @@ export async function confirmarPagamento(nsu: string, dica: Dica = {}): Promise<
   if (ganhou && atual) {
     enviarAcesso(atual).catch((e) => console.error(`acesso ${nsu}:`, erroSemDados(e)));
     enviarCompra(atual).catch((e) => console.error(`meta ${nsu}:`, erroSemDados(e)));
+    avisarPedido(atual, 'pago');
   }
   return atual?.status ?? null;
+}
+
+// WhatsApp do Valmer: em segundo plano, nunca segura a compra. Resultado fica na trilha do pedido.
+// ponytail: sem nova tentativa se a Uazapi falhar (a venda continua no painel); fila só se começar a perder aviso.
+export function avisarPedido(p: Pedido, tipo: 'novo' | 'pago'): void {
+  if (!whatsLigado()) return;
+  avisarWhats(textoAviso(p, tipo))
+    .then((erro) => anotar(p.id, 'sistema', erro ? 'falha no aviso por WhatsApp' : `aviso por WhatsApp (${tipo === 'pago' ? 'venda' : 'pedido novo'})`, erro || null))
+    .catch((e) => console.error(`whatsapp ${p.orderNsu}:`, erroSemDados(e)));
 }
 
 // Aviso à plataforma Líder de Impacto. A tentativa é reivindicada (tentativas = valor lido) para só um processo enviar.

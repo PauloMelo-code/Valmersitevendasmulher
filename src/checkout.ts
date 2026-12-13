@@ -8,7 +8,7 @@ import { criarLink, INFINITEPAY, lerCupom, precoAgora, precoComCupom, reciboOk }
 import { dadosDoNavegador } from './meta.ts';
 import { NOME_PAGINA, PAGINA } from './pagina.ts';
 import { anotar, criarPedido, em, mudar, porNsu, type Pedido } from './pedidos.ts';
-import { confirmarPagamento } from './rotina.ts';
+import { avisarPedido, confirmarPagamento } from './rotina.ts';
 import { paginaVendasPedidos as P } from './schema.ts';
 import { UFS, validarCompra, type Campo } from './validar.ts';
 
@@ -273,6 +273,7 @@ async function comprar(req: http.IncomingMessage, res: http.ServerResponse) {
     return html(res, 503, mensagem('Não conseguimos registrar seu pedido', '<p>Tivemos uma falha momentânea. Volte e tente de novo em alguns instantes.</p>'));
   }
   if (cupom) await anotar(p.id, 'sistema', 'cupom aplicado', cupom).catch((e) => console.error(`cupom ${p.orderNsu}:`, erroSemDados(e)));
+  avisarPedido(p, 'novo');
   return irParaPagamento(res, p);
 }
 
