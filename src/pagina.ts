@@ -20,7 +20,8 @@ const GERAL = {
   slogan: 'Saber fazer não significa <em>saber liderar.</em>', foto: '/assets/img/valmer-albuquerque.webp',
   envio: 'O livro é enviado no dia seguinte à compra, com frete grátis e código de rastreio por e-mail', emMaos: false,
   // Programa a R$ 127 (05/12/2026), sem prazo: o /comprar cobra este preço, igual ao PRECO de js/config.js (o teste confere).
-  prazo: null, trocas: [], cupons: {}, precoCentavos: 12700,
+  // PALESTRA: R$ 97 só para quem está na palestra (14/12/2026), pelo link /comprar?cupom=PALESTRA; a caixa de cupom não aparece para os outros.
+  prazo: null, trocas: [], cupons: { PALESTRA: 9700 }, precoCentavos: 12700,
   treinamento: '45 Dias Para Sua Melhor Versão · 45 aulas', bonus: 'Livro digital Saúde Mental: Uma Conversa Necessária',
 } as const satisfies Pagina;
 

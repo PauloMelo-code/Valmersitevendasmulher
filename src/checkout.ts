@@ -145,10 +145,11 @@ function paginaCompra(f: URLSearchParams, erros: Partial<Record<Campo, string>> 
   const ocultos = ['visitante', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']
     .map((k) => `<input type="hidden" name="${k}" value="${esc((f.get(k) ?? '').slice(0, 120))}">`).join('');
   const resumo = Object.keys(erros).length ? `<p class="aviso" role="alert">Confira ${Object.keys(erros).length > 1 ? 'os campos marcados' : 'o campo marcado'} abaixo.</p>` : '';
-  // Cupom só nas páginas que têm (Maringá). "Aplicar" recarrega o /comprar por GET; o POST revalida o código no servidor.
+  // A caixa de cupom só aparece para quem chega com ?cupom= no link (ex.: o da palestra): quem vem do anúncio não sai
+  // para caçar código. "Aplicar" recarrega o /comprar por GET; o POST revalida o código no servidor.
   const digitado = (f.get('cupom') ?? '').trim().slice(0, 30), cupom = lerCupom(digitado);
   const valor = precoComCupom(cupom), cheio = precoAgora();
-  const caixaCupom = Object.keys(PAGINA.cupons).length ? `<form class="cupom" method="get" action="/comprar">
+  const caixaCupom = Object.keys(PAGINA.cupons).length && digitado ? `<form class="cupom" method="get" action="/comprar">
     <label for="cupom">Cupom de desconto</label><div class="cupom-l"><input id="cupom" name="cupom" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(digitado)}"${digitado && !cupom ? ' aria-invalid="true" aria-describedby="e-cupom"' : ''}><button type="submit">Aplicar</button></div>
     ${cupom ? `<p class="cupom-ok" role="status">Cupom ${esc(cupom)} aplicado.</p>` : digitado ? '<p class="erro" id="e-cupom" role="alert">Cupom inválido. Confira o código.</p>' : ''}
     ${ocultos}</form>` : '';
