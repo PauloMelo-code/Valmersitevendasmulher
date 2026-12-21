@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kit Fora da Curva 2027 · 2 livros físicos por R$ 107</title>
+<meta name="description" content="Liderança Inteligente, com dedicatória com seu nome, e Saúde Mental: Uma Conversa Necessária. Os dois livros físicos por R$ 107 até 27/12.">
+<meta name="theme-color" content="#070F26">
+<link rel="canonical" href="{{SITE_URL}}/kit">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" as="image" href="assets/img/kit-lideranca-inteligente.webp" type="image/webp">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kit Fora da Curva 2027">
+<meta property="og:description" content="Dois livros físicos para começar 2027 fora da curva.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ouro:#F2A516;--ouro2:#FFC94A;--azul:#3D8BFF;--noite:#050B1C;--papel:#F7F3EA;--tinta:#0B1A3A;--texto:#C8D2E8;--suave:#AFBAD3}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:60px}
+main{overflow-x:clip} /* a faixa inclinada passa da tela e alargava a página no celular */
+body{margin:0;background:linear-gradient(180deg,#0C1B3F 0,#070F26 1400px,var(--noite) 3200px);background-color:var(--noite);color:#E8EDF8;font-family:'Open Sans',system-ui,sans-serif;font-size:16px;line-height:1.6;overflow-x:hidden;overflow-x:clip;-webkit-text-size-adjust:100%}
+img{max-width:100%;display:block}
+h1,h2,h3{text-transform:uppercase;color:#fff;font-weight:800;line-height:1.12;margin:0;text-wrap:balance}
+h2{font-size:clamp(27px,4.6vw,44px);letter-spacing:-.5px}
+p{margin:0}
+em{font-style:normal;color:var(--ouro)}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 18px}
+section{padding:56px 0;position:relative}
+.sobre{font-size:12.5px;font-weight:800;letter-spacing:4px;color:var(--ouro);text-transform:uppercase;margin-bottom:10px}
+.centro{text-align:center}
+.lead{color:var(--texto);font-size:clamp(16px,2vw,19px);margin-top:14px}
+
+/* barra do topo */
+.topo{position:sticky;top:0;z-index:30;background:var(--ouro);color:#1A1000;font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));text-transform:uppercase;letter-spacing:.6px}
+.relogio{display:flex;gap:4px;font-variant-numeric:tabular-nums}
+.relogio b{background:var(--tinta);color:#fff;border-radius:6px;padding:2px 6px;min-width:34px;text-align:center}
+.progresso{position:absolute;left:0;bottom:-3px;height:3px;width:100%;background:var(--azul);transform:scaleX(0);transform-origin:left}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* botão de compra */
+.btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:62px;padding:16px 18px;border:0;border-radius:14px;background:linear-gradient(180deg,#FFC94A,#F2A516 60%,#E08F00);color:#1A1000;text-decoration:none;text-align:center;font-family:inherit;font-weight:800;font-size:17px;line-height:1.25;letter-spacing:.8px;text-transform:uppercase;box-shadow:0 6px 0 #9A6200,0 14px 34px rgba(242,165,22,.35);animation:pulso 2.2s ease-in-out infinite;transition:translate .12s,box-shadow .12s;-webkit-tap-highlight-color:transparent}
+.btn::before{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:translateX(-150%) skewX(-18deg);animation:brilho 3.2s ease-in-out infinite}
+.btn svg{flex:none;animation:seta 1s ease-in-out infinite;position:relative}
+.btn span{position:relative}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{translate:0 4px;box-shadow:0 2px 0 #9A6200,0 6px 16px rgba(242,165,22,.3)}
+.btn:focus-visible,.hab button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@keyframes pulso{0%,100%{scale:1}50%{scale:1.025}}
+@keyframes brilho{0%,55%{transform:translateX(-150%) skewX(-18deg)}85%,100%{transform:translateX(380%) skewX(-18deg)}}
+@keyframes seta{50%{transform:translateX(5px)}}
+.selos{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-top:16px;font-size:13px;font-weight:600;color:var(--suave)}
+.selos span::before{content:"✓ ";color:#4ADE80;font-weight:800}
+
+/* hero */
+.hero{padding:22px 0 48px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-10% -20% auto;height:640px;background:radial-gradient(closest-side,rgba(61,139,255,.32),transparent);animation:respira 7s ease-in-out infinite;pointer-events:none}
+@keyframes respira{50%{opacity:.55;transform:scale(1.12)}}
+.hero .wrap{position:relative;display:grid;text-align:center;grid-template-areas:"titulo" "livros" "compra"}
+.h-titulo{grid-area:titulo}
+.pilula{display:inline-block;border:1.5px solid var(--ouro);color:var(--ouro);border-radius:40px;padding:5px 13px;font-size:11.5px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.hero h1{font-size:clamp(28px,8vw,36px);margin-top:12px;letter-spacing:-.8px}
+.hero h1 em{background:linear-gradient(100deg,var(--ouro) 35%,#FFF0C2 50%,var(--ouro) 65%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:ouro 4.5s linear infinite}
+@keyframes ouro{from{background-position:100% 0}to{background-position:-50% 0}}
+.hero .lead{margin-top:10px}
+.palco{grid-area:livros;display:flex;justify-content:center;align-items:flex-end;margin:18px auto 14px;position:relative;width:100%;max-width:520px}
+.palco figure{margin:0;width:50%;position:relative}
+.palco img{width:100%;height:clamp(210px,62vw,380px);object-fit:contain;filter:drop-shadow(0 22px 26px rgba(0,0,0,.65))}
+.palco figure:first-child{z-index:2;animation:entraE .9s cubic-bezier(.2,.9,.25,1.15) both}
+.palco figure:last-child{animation:entraD .9s .15s cubic-bezier(.2,.9,.25,1.15) both}
+.palco figure:first-child img{animation:flutua 5s 1s ease-in-out infinite}
+.palco figure:last-child img{animation:flutua 5s 2.2s ease-in-out infinite}
+@keyframes entraE{from{opacity:0;transform:translateX(-60px) rotate(-12deg)}}
+@keyframes entraD{from{opacity:0;transform:translateX(60px) rotate(12deg)}}
+@keyframes flutua{50%{translate:0 -10px}}
+.etiqueta{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%) rotate(-3deg);white-space:nowrap;background:var(--papel);color:var(--tinta);border-radius:30px;padding:4px 12px;font-size:11.5px;font-weight:800;box-shadow:0 8px 18px rgba(0,0,0,.4);z-index:3}
+.h-compra{grid-area:compra;width:100%;max-width:520px;margin:0 auto}
+.preco{display:flex;justify-content:center;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.de{color:#8C9BBB;font-weight:700;font-size:19px;margin-bottom:6px}
+.risco{position:relative;white-space:nowrap}
+.risco::after{content:"";position:absolute;left:-4px;right:-4px;top:52%;height:3px;border-radius:3px;background:#FF5A4F;transform:rotate(-8deg) scaleX(1);transform-origin:left;transition:transform .7s .5s cubic-bezier(.6,0,.2,1)}
+.por{font-size:clamp(56px,16vw,72px);font-weight:800;color:#fff;line-height:1;letter-spacing:-3px}
+.por small{font-size:.42em;letter-spacing:0}
+.economia{display:inline-block;margin:8px 0 16px;background:rgba(34,197,94,.15);border:1px solid rgba(74,222,128,.55);color:#4ADE80;font-weight:800;font-size:13.5px;border-radius:30px;padding:4px 14px}
+.dados{margin-top:18px;color:#FFC94A;font-weight:700;font-size:13.5px}
+
+/* faixa correndo */
+.faixa{background:var(--ouro);color:#1A1000;overflow:hidden;padding:11px 0;rotate:-1.2deg;scale:1.03;font-weight:800;font-size:13.5px;text-transform:uppercase;letter-spacing:1px}
+.faixa div{display:flex;width:max-content;animation:corre 52s linear infinite}
+.faixa span{padding-right:28px;white-space:nowrap}
+@keyframes corre{to{transform:translateX(-50%)}}
+
+/* 5 habilidades */
+.hab{display:grid;gap:10px;margin-top:28px;max-width:760px;margin-inline:auto}
+.hab button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:800 15px/1.25 'Open Sans',system-ui,sans-serif;text-transform:uppercase;color:#fff;background:linear-gradient(160deg,rgba(28,58,120,.6),rgba(12,27,63,.6));border:1.5px solid rgba(61,139,255,.3);border-radius:16px;padding:12px 14px;min-height:64px;cursor:pointer;transition:border-color .25s,background .25s,transform .15s}
+.hab button:active{transform:scale(.98)}
+.num{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;background:var(--c);color:#06112B}
+.hab button i{margin-left:auto;font-style:normal;font-size:24px;color:var(--ouro);transition:rotate .3s}
+.hab button[aria-expanded="true"]{border-color:var(--ouro);background:rgba(242,165,22,.14)}
+.hab button[aria-expanded="true"] i{rotate:45deg}
+.painel{display:grid;grid-template-rows:1fr;transition:grid-template-rows .4s ease,visibility .4s}
+.painel>div{overflow:hidden}
+.js .painel{grid-template-rows:0fr;visibility:hidden}
+.js .painel.aberto{grid-template-rows:1fr;visibility:visible}
+.miolo{padding:6px 4px 14px;color:var(--texto)}
+.miolo b{color:#fff}
+.aplique{margin-top:12px;padding:12px 16px;border-radius:12px;background:rgba(242,165,22,.12);border-left:4px solid var(--ouro);color:#F3E6C8;font-size:15.5px}
+.aplique strong{display:block;color:var(--ouro2);font-size:11.5px;letter-spacing:2px;text-transform:uppercase}
+.ir{display:inline-block;margin-top:12px;color:var(--ouro2);font-weight:800;text-decoration:underline;text-underline-offset:4px;padding:8px 0}
+.diag{max-width:760px;margin:22px auto 0;background:var(--papel);color:var(--tinta);border-radius:18px;padding:22px 20px}
+.diag .sobre{color:#8A5600}
+.diag h3{color:var(--tinta);font-size:20px}
+.diag p{margin-top:8px;color:#2E3B57}
+
+/* livros */
+.livro .wrap{display:grid;gap:28px;align-items:center}
+.capa{justify-self:center;width:min(78%,420px);position:relative;perspective:1000px}
+.capa::before{content:"";position:absolute;inset:-12%;background:radial-gradient(closest-side,var(--luz),transparent);z-index:-1}
+.capa img{width:100%;height:auto;filter:drop-shadow(0 30px 40px rgba(0,0,0,.65));transition:transform .2s ease-out}
+.tag{display:inline-block;background:var(--c);color:var(--ct);font-weight:800;font-size:11.5px;letter-spacing:2.5px;padding:6px 12px;border-radius:5px;text-transform:uppercase}
+.livro h2{font-size:clamp(38px,7vw,56px);line-height:1;margin-top:14px}
+.livro h2 span{color:var(--c)}
+.promessa{font-weight:800;text-transform:uppercase;color:var(--ouro);margin-top:12px;font-size:17px;line-height:1.4}
+.livro p.txt{color:var(--texto);margin-top:12px}
+.livro p.txt b{color:#fff}
+.temas{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
+.temas li{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11);border-radius:12px;padding:13px 16px;font-weight:800;font-size:14.5px;line-height:1.3;text-transform:uppercase;color:#fff}
+.temas li::before{counter-increment:t;content:"0" counter(t);color:var(--c);font-size:22px}
+.temas{counter-reset:t}
+.frase{margin-top:20px;border-left:5px solid var(--ouro);padding-left:16px;font-weight:800;text-transform:uppercase;color:#fff;line-height:1.45}
+
+/* oferta */
+.cartao{max-width:680px;margin:0 auto;background:var(--papel);color:var(--tinta);border-radius:24px;padding:32px 20px;position:relative;box-shadow:0 30px 70px rgba(0,0,0,.45),0 0 0 3px var(--ouro)}
+.cartao h2{color:var(--tinta);font-size:clamp(24px,5vw,32px);text-align:center}
+.cartao .sobre{text-align:center;color:#8A5600}
+.itens{list-style:none;margin:20px 0 0;padding:0}
+.itens li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #E1D8C2;font-size:15px;line-height:1.4}
+.itens img{width:44px;height:58px;object-fit:contain;flex:none}
+.itens li span{flex:1}
+.itens b{white-space:nowrap}
+.itens li.soma{font-weight:800}
+.itens .soma .risco{color:#6B6450}
+.total{text-align:center;margin:18px 0}
+.total .por{color:var(--tinta);display:inline-block}
+.total p{font-size:14px;font-weight:700;color:#5A5440}
+.total.visivel .por{animation:estoura .7s .9s cubic-bezier(.2,.9,.3,1.6) both}
+@keyframes estoura{from{opacity:0;scale:1.6}}
+.frete{display:flex;gap:12px;background:#E3F6EA;border:1.5px solid #22A35A;border-radius:14px;padding:14px;margin-bottom:22px;font-size:14px;line-height:1.5;color:#14532D}
+.frete b{display:block;color:#0F6B33;text-transform:uppercase}
+.frete svg{flex:none}
+.cartao .selos{color:#2E3B57}
+.cartao .selos span::before{color:#15803D}
+.garantia{display:flex;gap:16px;align-items:center;max-width:680px;margin:26px auto 0;padding:0 4px;color:var(--texto)}
+.selo7{flex:none;width:86px;height:86px;border-radius:50%;border:3px dashed var(--ouro);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ouro);font-weight:800;line-height:1}
+.selo7 b{font-size:32px}
+.selo7 small{font-size:11px;letter-spacing:1px}
+
+.cep{margin-bottom:22px;font-size:15px}
+.cep label{display:block;font-weight:800;margin-bottom:8px}
+.cep div{display:flex;gap:8px}
+.cep input{flex:1;min-width:0;height:52px;padding:0 14px;border:1.5px solid #B9AE93;border-radius:12px;background:#fff;color:var(--tinta);font:600 17px 'Open Sans',system-ui,sans-serif}
+.cep input:focus-visible,.cep button:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.cep button{flex:none;min-height:52px;padding:0 18px;border:0;border-radius:12px;background:var(--tinta);color:#fff;font:800 14.5px 'Open Sans',system-ui,sans-serif;cursor:pointer}
+.cep button[disabled]{opacity:.7;cursor:wait}
+.cep p{margin-top:10px;color:#2E3B57}
+.cep p:empty{display:none}
+.cep p b{color:#0F6B33}
+
+/* autor */
+.bio{display:grid;gap:22px;text-align:left}
+.foto{justify-self:center;width:min(62%,240px)}
+.foto img{width:100%;height:auto;border-radius:22px;border:1px solid rgba(61,139,255,.35);box-shadow:0 26px 60px rgba(0,0,0,.5)}
+.bio h2,.bio .sobre{text-align:center}
+.bio h3{font-size:14px;letter-spacing:3px;color:var(--ouro);margin:22px 0 6px}
+.bio p{color:var(--texto)}
+.missao{margin-top:24px;background:rgba(242,165,22,.11);border:1.5px solid rgba(242,165,22,.55);border-radius:18px;padding:20px}
+.missao h3{margin-top:0}
+.missao strong{display:block;color:#fff;font-size:clamp(21px,5.6vw,27px);line-height:1.25;text-transform:uppercase;margin-bottom:10px}
+.numeros{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:26px}
+.numeros div{background:rgba(28,58,120,.5);border:1px solid rgba(61,139,255,.3);border-radius:16px;padding:18px 10px}
+.numeros b{display:block;white-space:nowrap;font-size:clamp(26px,7vw,42px);line-height:1.1;color:var(--ouro);font-variant-numeric:tabular-nums}
+.numeros span{font-size:13.5px;color:var(--suave)}
+
+/* dúvidas */
+.faq{max-width:760px;margin:26px auto 0}
+details{border-bottom:1px solid rgba(255,255,255,.14)}
+summary{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:58px;cursor:pointer;font-weight:700;color:#fff;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--ouro);font-size:26px;transition:rotate .3s}
+details[open] summary::after{rotate:45deg}
+details p{color:var(--texto);padding:0 0 16px}
+
+footer a{color:#AFBAD3}
+footer{text-align:center;color:#8593B5;line-height:1.9;font-size:13px;padding:24px 18px calc(110px + env(safe-area-inset-bottom))}
+
+/* barra fixa de compra (celular) */
+.fixa{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;gap:12px;padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:rgba(5,11,28,.94);border-top:2px solid var(--ouro);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transform:translateY(120%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.9,.3,1),visibility .35s}
+.fixa.mostra{transform:none;visibility:visible}
+.fixa .v{line-height:1.1;font-weight:800;color:#fff;font-size:22px;white-space:nowrap}
+.fixa .v small{display:block;font-size:11px;color:#8C9BBB;text-decoration:line-through}
+.fixa .btn{min-height:52px;font-size:14.5px;padding:10px}
+
+/* revelar ao rolar */
+.js .rv{opacity:0;transform:translateY(34px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.js .rv.visivel{opacity:1;transform:none}
+.js .rv .risco::after{transform:rotate(-8deg) scaleX(0)}
+.js .visivel .risco::after{transform:rotate(-8deg) scaleX(1)}
+.h-compra .risco::after{animation:risca .7s .9s both}
+@keyframes risca{from{transform:rotate(-8deg) scaleX(0)}}
+
+/* celular: capas, preço e botão precisam caber na primeira tela */
+@media (max-width:899px){
+  html{scroll-padding-bottom:96px}
+  .hero{padding-top:14px}
+  .hero h1{font-size:clamp(25px,7.4vw,34px);margin-top:9px}
+  .hero .lead{font-size:14.5px;line-height:1.45;margin-top:8px}
+  .palco{margin:10px auto}
+  .palco img{height:clamp(150px,43vw,300px)}
+  .preco{align-items:center;gap:0 12px}
+  .de{font-size:15px;margin:0}
+  .por{font-size:clamp(46px,13vw,64px)}
+  .economia{margin:4px 0 12px;font-size:12.5px;padding:2px 12px}
+  .h-compra .btn{font-size:clamp(14px,4vw,17px);min-height:58px;padding:14px 10px;letter-spacing:.4px}
+}
+
+@media (min-width:900px){
+  .topo{font-size:14px;gap:18px}
+  section{padding:88px 0}
+  .wrap{padding:0 28px}
+  .btn{font-size:20px;min-height:70px}
+  .hero{padding:56px 0 72px}
+  .hero .wrap{text-align:left;column-gap:48px;grid-template-columns:1.05fr .95fr;grid-template-areas:"titulo livros" "compra livros";align-items:center}
+  .hero h1{font-size:clamp(38px,3.9vw,50px)}
+  .h-titulo{align-self:end}
+  .h-compra{margin:22px 0 0;align-self:start}
+  .h-compra .preco,.h-compra .selos{justify-content:flex-start}
+  .palco{max-width:none;margin:0}
+  .palco img{height:auto;max-height:480px}
+  .etiqueta{font-size:13px}
+  .livro .wrap{grid-template-columns:1fr 1.2fr;gap:64px}
+  .livro.inverte .capa{order:2}
+  .temas{grid-template-columns:1fr 1fr}
+  .temas li:last-child:nth-child(odd){grid-column:1/-1}
+  .cartao{padding:44px 44px}
+  .numeros{grid-template-columns:repeat(4,1fr)}
+  .bio{grid-template-columns:300px 1fr;gap:48px;align-items:center}
+  .foto{width:300px}
+  .bio h2,.bio .sobre{text-align:left}
+  .fixa{display:none}
+  footer{padding-bottom:40px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .rv{opacity:1;transform:none}
+  .js .rv .risco::after{transform:rotate(-8deg)}
+}
+</style>
+<script>if ('IntersectionObserver' in window) document.documentElement.classList.add('js')</script>
+<!--PIXEL-->
+<script>window.LV_ITEM={nome:'Kit Fora da Curva 2027',valor:107}</script>
+</head>
+<body>
+
+<div class="topo prazo">
+  <span>Termina em<span class="sr"> (27 de dezembro)</span></span>
+  <span class="relogio" id="relogio"><b>--d</b><b>--h</b><b>--m</b><b>--s</b></span>
+  <i class="progresso" id="progresso"></i>
+</div>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div class="h-titulo">
+      <span class="pilula">Kit Fora da Curva 2027</span>
+      <h1>Dois livros físicos para começar 2027 <em>fora da curva</em></h1>
+      <p class="lead">Um livro para você conduzir pessoas, outro para cuidar de quem está conduzindo: você.</p>
+    </div>
+    <div class="palco">
+      <figure>
+        <img src="assets/img/kit-lideranca-inteligente.webp" width="792" height="1000" alt="Livro Liderança Inteligente, de Valmer Albuquerque" fetchpriority="high">
+        <figcaption class="etiqueta">✍ com seu nome</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/kit-saude-mental.webp" width="655" height="1000" alt="Livro Saúde Mental: Uma Conversa Necessária, Editora Signature">
+      </figure>
+    </div>
+    <div class="h-compra">
+      <div class="preco">
+        <span class="de">De <span class="risco">R$ 167</span> por</span>
+        <span class="por">R$ 107<small>,00</small></span>
+      </div>
+      <span class="economia">Você economiza R$ 60 nos dois livros</span>
+      <a class="btn js-checkout" id="btn-hero" data-compra href="/comprar?produto=kit"><span>Quero os 2 livros por R$ 107</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <div class="selos"><span>Pix ou cartão</span><span>Garantia de 7 dias</span><span>Frete grátis em localidades selecionadas</span><span class="prazo">Pedidos até 27/12 são enviados antes da virada</span></div>
+      <p class="dados">Valmer Albuquerque: 22 anos formando líderes · +30 mil pessoas treinadas</p>
+    </div>
+  </div>
+</section>
+
+<div class="faixa" aria-hidden="true">
+  <div>
+    <span><b class="prazo">★ Lote limitado de fim de ano </b>★ Frete grátis em localidades selecionadas ★ Dedicatória com seu nome ★ Garantia de 7 dias <b class="prazo">★ Lote limitado de fim de ano </b>★ Frete grátis em localidades selecionadas ★ Dedicatória com seu nome ★ Garantia de 7 dias </span>
+    <span><b class="prazo">★ Lote limitado de fim de ano </b>★ Frete grátis em localidades selecionadas ★ Dedicatória com seu nome ★ Garantia de 7 dias <b class="prazo">★ Lote limitado de fim de ano </b>★ Frete grátis em localidades selecionadas ★ Dedicatória com seu nome ★ Garantia de 7 dias </span>
+  </div>
+</div>
+
+<section id="habilidades">
+  <div class="wrap">
+    <div class="centro rv">
+      <div class="sobre">As 5 habilidades</div>
+      <h2>O que separa quem cresce <em>de quem só se esforça</em></h2>
+      <p class="lead">Funcionário, empresário, profissional liberal ou gestor: essas cinco competências aumentam o seu resultado em qualquer ambiente. <b>Toque na que mais custou caro nos últimos 30 dias.</b></p>
+    </div>
+
+    <div class="hab">
+      <div class="rv">
+        <button type="button" aria-expanded="false" aria-controls="h1" style="--c:#3D8BFF"><span class="num">1</span>Autoliderança<i aria-hidden="true">+</i></button>
+        <div class="painel" id="h1"><div><div class="miolo">
+          <p>Antes de liderar uma equipe, aprenda a conduzir a própria vida. É assumir a responsabilidade pelas escolhas, administrar prioridades, cumprir compromissos e agir mesmo sem motivação. <b>Quem não governa a própria rotina dificilmente sustenta grandes responsabilidades.</b></p>
+          <div class="aplique"><strong>Aplique hoje</strong>Escolha as 3 entregas mais importantes de amanhã e faça antes de qualquer outra coisa. Quem tenta ser bom em tudo acaba excelente em nada, como escrevi no Liderança Inteligente.</div>
+          <a class="ir" href="#oferta">Essa é a minha prioridade, quero o kit →</a>
+        </div></div></div>
+      </div>
+      <div class="rv">
+        <button type="button" aria-expanded="false" aria-controls="h2" style="--c:#6E9EE0"><span class="num">2</span>Gestão emocional<i aria-hidden="true">+</i></button>
+        <div class="painel" id="h2"><div><div class="miolo">
+          <p>Você não controla tudo o que acontece, mas pode escolher como responder. Quem não se prepara emocionalmente perde oportunidades por reagir no impulso, transforma discordância em conflito e leva a pressão do trabalho para dentro de casa. <b>Gestão emocional não é deixar de sentir. É reconhecer a emoção e responder com consciência.</b></p>
+          <div class="aplique"><strong>Aplique hoje</strong>Quando sentir a reação subir, espere 90 segundos antes de responder. Toda noite, dê uma nota de 0 a 10 para o clima emocional que você levou para as pessoas.</div>
+          <a class="ir" href="#oferta">Essa é a minha prioridade, quero o kit →</a>
+        </div></div></div>
+      </div>
+      <div class="rv">
+        <button type="button" aria-expanded="false" aria-controls="h3" style="--c:#A9AFA0"><span class="num">3</span>Comunicação inteligente<i aria-hidden="true">+</i></button>
+        <div class="painel" id="h3"><div><div class="miolo">
+          <p>Não basta ter boas ideias. Você precisa saber apresentá-las. Quem se comunica bem explica problemas, defende propostas, negocia e participa das decisões importantes.</p>
+          <div class="aplique"><strong>Aplique hoje</strong>Na próxima conversa importante, fale em no máximo 3 a 5 pontos e peça que a outra pessoa resuma com as próprias palavras o que ficou combinado.</div>
+          <a class="ir" href="#oferta">Essa é a minha prioridade, quero o kit →</a>
+        </div></div></div>
+      </div>
+      <div class="rv">
+        <button type="button" aria-expanded="false" aria-controls="h4" style="--c:#D9B25A"><span class="num">4</span>Inteligência comportamental<i aria-hidden="true">+</i></button>
+        <div class="painel" id="h4"><div><div class="miolo">
+          <p>Pessoas diferentes pensam, sentem e reagem de formas diferentes. Quem não entende comportamento humano lê uma diferença como afronta, uma pergunta como resistência e uma discordância como desrespeito.</p>
+          <div class="aplique"><strong>Aplique hoje</strong>Pense em 3 pessoas com quem você convive e identifique o perfil predominante de cada uma: dominante, influente, estável ou conforme. Depois ajuste a forma de falar com elas.</div>
+          <a class="ir" href="#oferta">Essa é a minha prioridade, quero o kit →</a>
+        </div></div></div>
+      </div>
+      <div class="rv">
+        <button type="button" aria-expanded="false" aria-controls="h5" style="--c:#FFC94A"><span class="num">5</span>Aprendizagem contínua<i aria-hidden="true">+</i></button>
+        <div class="painel" id="h5"><div><div class="miolo">
+          <p>O conhecimento que trouxe você até aqui pode não ser suficiente para levar você ao próximo nível. <b>Não espere a promoção para começar a se preparar.</b></p>
+          <div class="aplique"><strong>Aplique hoje</strong>Reserve 30 minutos por dia para aprender algo ligado ao seu objetivo. No fim da semana, anote 3 aprendizados e coloque um em prática.</div>
+          <a class="ir" href="#oferta">Essa é a minha prioridade, quero o kit →</a>
+        </div></div></div>
+      </div>
+    </div>
+
+    <div class="diag rv">
+      <div class="sobre">Diagnóstico relâmpago</div>
+      <h3>Qual dessas 5 habilidades está travando você hoje?</h3>
+      <p>Não escolha a que você gostaria de ter. Escolha a que mais custou caro nos últimos 30 dias. <b>Essa é a sua prioridade.</b> Você não precisa desenvolver todas de uma vez. Precisa parar de negligenciar a que está travando o seu crescimento, e os dois livros do kit desenvolvem essas cinco.</p>
+    </div>
+  </div>
+</section>
+
+<section class="livro" style="--c:#3D8BFF;--ct:#050B1C;--luz:rgba(61,139,255,.4)">
+  <div class="wrap">
+    <div class="capa rv"><img src="assets/img/kit-lideranca-inteligente.webp" width="792" height="1000" loading="lazy" alt="Capa do livro Liderança Inteligente"></div>
+    <div>
+      <div class="rv">
+        <span class="tag">Livro 1 · Meu livro</span>
+        <h2>Liderança <span>Inteligente</span></h2>
+        <p class="promessa">Aprenda a conduzir pessoas, desenvolver sua influência e construir resultados.</p>
+        <p class="txt">Você não precisa ocupar um cargo de liderança para começar a desenvolver competências de liderança. <b>Vai com dedicatória personalizada com o seu nome.</b></p>
+      </div>
+      <ul class="temas">
+        <li class="rv">Identidade e autoliderança</li>
+        <li class="rv">Inteligência emocional e decisões sob pressão</li>
+        <li class="rv">Comunicação inteligente</li>
+        <li class="rv">Relacionamentos e conflitos</li>
+        <li class="rv">Comportamento humano</li>
+        <li class="rv">Desenvolvimento e condução de pessoas</li>
+      </ul>
+      <p class="frase rv">Um livro para desenvolver a pessoa e o profissional que você deseja se tornar.</p>
+    </div>
+  </div>
+</section>
+
+<section class="livro inverte" style="--c:#F2A516;--ct:#1A1000;--luz:rgba(242,165,22,.3)">
+  <div class="wrap">
+    <div class="capa rv"><img src="assets/img/kit-saude-mental.webp" width="655" height="1000" loading="lazy" alt="Capa do livro Saúde Mental: Uma Conversa Necessária"></div>
+    <div>
+      <div class="rv">
+        <span class="tag">Livro 2 · Editora Signature</span>
+        <h2>Saúde <span>Mental</span></h2>
+        <p class="promessa">Porque conquistar resultados não deveria custar sua qualidade de vida.</p>
+        <p class="txt">Não adianta construir uma carreira e perder a capacidade de aproveitar a própria vida. Diferentes especialistas e perspectivas sobre:</p>
+      </div>
+      <ul class="temas">
+        <li class="rv">Equilíbrio emocional</li>
+        <li class="rv">Compreensão das emoções</li>
+        <li class="rv">Relações mais saudáveis</li>
+        <li class="rv">Saúde mental e qualidade de vida</li>
+        <li class="rv">Enfrentamento dos desafios emocionais</li>
+      </ul>
+      <p class="frase rv">Um livro para lembrar que você também precisa cuidar de quem está construindo todas as suas conquistas.</p>
+    </div>
+  </div>
+</section>
+
+<section id="autor">
+  <div class="wrap centro">
+    <div class="bio">
+      <div class="foto rv"><img src="assets/img/kit-valmer.webp" width="600" height="771" loading="lazy" alt="Valmer Albuquerque, de terno azul"></div>
+      <div class="bio-texto">
+        <div class="rv">
+          <div class="sobre" style="color:#6FA8FF">Quem escreve para você</div>
+          <h2>Valmer Albuquerque</h2>
+          <h3>Quem sou</h3>
+          <p>Sou cristão, CEO do Grupo Impacto Educacional, fundador e diretor editorial da Editora Signature, palestrante internacional, mentor e autor do livro <i>Liderança Inteligente</i>. Há 22 anos eu me dedico a uma única coisa, que é formar líderes de verdade.</p>
+        </div>
+        <div class="rv">
+          <h3>O que faço</h3>
+          <p>Ajudo você a ser reconhecido, a liderar com alta performance e a ser muito bem pago por isso. Por meio de treinamentos, palestras, mentorias e livros, já treinei mais de 30 mil pessoas e somei mais de 10 mil horas com líderes em mais de 10 estados. Líderes do Governo do Acre, de prefeituras e de empresas como a Abrasel passaram por esses treinamentos.</p>
+        </div>
+        <div class="missao rv">
+          <h3>Minha missão</h3>
+          <strong>Despertar gigantes. Formar líderes. Impactar pessoas.</strong>
+          <p>Minha missão é despertar os gigantes que ainda duvidam do próprio tamanho. Existe gente capaz de transformar uma equipe, uma empresa e uma cidade, esperando apenas que alguém acredite, ensine e mostre o caminho. Eu formo esses líderes para que ninguém que passe pela vida deles continue do mesmo jeito.</p>
+        </div>
+      </div>
+    </div>
+    <div class="numeros">
+      <div class="rv"><b data-conta="22">22</b><span>anos formando líderes</span></div>
+      <div class="rv" style="--d:.1s"><b data-conta="30" data-pre="+" data-pos=" mil">+30 mil</b><span>pessoas treinadas</span></div>
+      <div class="rv" style="--d:.2s"><b data-conta="10" data-pre="+" data-pos=" mil">+10 mil</b><span>horas com líderes</span></div>
+      <div class="rv" style="--d:.3s"><b data-conta="10" data-pre="+">+10</b><span>estados atendidos</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="oferta">
+  <div class="wrap">
+    <div class="cartao rv">
+      <div class="sobre">Kit Fora da Curva 2027</div>
+      <h2>Tudo o que você recebe</h2>
+      <ul class="itens">
+        <li><img src="assets/img/kit-lideranca-inteligente.webp" alt="" loading="lazy"><span>Livro físico Liderança Inteligente com dedicatória personalizada</span><b>R$ 97</b></li>
+        <li><img src="assets/img/kit-saude-mental.webp" alt="" loading="lazy"><span>Livro físico Saúde Mental: Uma Conversa Necessária</span><b>R$ 70</b></li>
+        <li class="soma"><span>Os dois livros separados</span><b class="risco">R$ 167</b></li>
+      </ul>
+      <div class="total rv">
+        <p>OS DOIS JUNTOS POR</p>
+        <div class="por">R$ 107<small>,00</small></div>
+        <p>Pix ou cartão</p>
+      </div>
+      <div class="frete">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        <div><b>Frete grátis em localidades selecionadas</b>Frete com desconto especial para todo o Brasil. Consulte o seu CEP aqui embaixo.</div>
+      </div>
+      <form class="cep" id="cep-form" novalidate>
+        <label for="cep">Quanto fica o frete para mim?</label>
+        <div><input id="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="Digite seu CEP" aria-describedby="cep-r"><button type="submit">Consultar frete</button></div>
+        <p id="cep-r" role="status"></p>
+      </form>
+      <a class="btn js-checkout" id="btn-oferta" data-compra href="/comprar?produto=kit"><span>Quero os 2 livros por R$ 107</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <div class="selos"><span>Garantia incondicional de 7 dias</span><span class="prazo">Lote limitado até 27/12</span><span class="prazo">Envio antes da virada para pedidos até 27/12</span></div>
+    </div>
+    <div class="garantia rv">
+      <div class="selo7" aria-hidden="true"><b>7</b><small>DIAS</small></div>
+      <p><b style="color:#fff">Garantia incondicional de 7 dias.</b><br>Você compra com tranquilidade e tem uma semana de garantia, sem condições.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 class="centro rv">Antes de você decidir</h2>
+    <div class="faq">
+      <details class="rv"><summary>Os livros são físicos?</summary><p>Sim. São dois livros impressos, enviados para o seu endereço.</p></details>
+      <details class="rv"><summary>Como funciona a dedicatória?</summary><p>O Liderança Inteligente vai com uma dedicatória personalizada com o seu nome.</p></details>
+      <details class="rv"><summary>Quanto custa o frete?</summary><p>Há frete grátis em localidades selecionadas e desconto nas demais. <a class="ir" style="margin:0" href="#cep-form">Consultar pelo meu CEP</a></p></details>
+      <details class="rv prazo"><summary>Quando os livros são enviados?</summary><p>Pedidos feitos até 27/12 saem antes da virada do ano.</p></details>
+      <details class="rv"><summary>Quais são as formas de pagamento?</summary><p>Pix ou cartão.</p></details>
+      <details class="rv"><summary>E se eu não gostar?</summary><p>Você tem garantia incondicional de 7 dias.</p></details>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap centro rv" style="max-width:780px">
+    <h2>Torne-se o líder <em>que você gostaria de ter tido</em></h2>
+    <p class="lead"><b style="color:var(--ouro)">Quando você cresce, sua família cresce junto.</b> Seus filhos observam seus comportamentos, e quem divide a vida com você sente os efeitos das suas decisões. O seu desenvolvimento não termina em você.</p>
+    <a class="btn js-checkout" data-compra href="/comprar?produto=kit" style="max-width:520px;margin:30px auto 0"><span>Garantir meus 2 livros por R$ 107</span></a>
+  </div>
+</section>
+</main>
+
+<footer>Impacto Academy · Editora Signature · @valmeralbuquerque<br>
+{{EMPRESA_RAZAO}} · CNPJ {{EMPRESA_CNPJ}}<br>{{EMPRESA_ENDERECO}}<br>
+<a href="mailto:{{CONTATO_EMAIL}}">{{CONTATO_EMAIL}}</a> · <a href="/privacidade">Política de privacidade</a> · <a href="/privacidade" class="js-preferencias">Preferências de cookies</a></footer>
+
+<div class="fixa" id="fixa">
+  <div class="v"><small><span class="sr">De </span>R$ 167</small><span class="sr">por </span>R$ 107</div>
+  <a class="btn js-checkout" data-compra href="/comprar?produto=kit"><span>Quero meu kit</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</div>
+
+<script>
+const FIM = new Date('2026-12-27T23:59:59-03:00'); /* horário de Brasília; igual ao KIT.ate de src/kit.ts, que fecha a venda no servidor */
+
+const $ = s => document.querySelectorAll(s);
+const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* contagem regressiva; no fim do prazo o servidor fecha /kit e o checkout do kit */
+function conta() {
+  const s = Math.floor((FIM - Date.now()) / 1000);
+  if (s <= 0) { $('.prazo').forEach(e => e.remove()); clearInterval(tique); return; }
+  const p = [[s / 86400, 'd'], [s / 3600 % 24, 'h'], [s / 60 % 60, 'm'], [s % 60, 's']];
+  const r = document.getElementById('relogio');
+  if (r) [...r.children].forEach((b, i) => b.textContent = String(Math.floor(p[i][0])).padStart(2, '0') + p[i][1]);
+}
+const tique = setInterval(conta, 1000); conta();
+
+/* revela ao rolar, com os temas entrando em sequência */
+$('.temas').forEach(u => [...u.children].forEach((li, i) => li.style.setProperty('--d', (i % 3) * .09 + 's')));
+const ver = window.IntersectionObserver && new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('visivel'); ver.unobserve(e.target);
+  e.target.querySelectorAll('[data-conta]').forEach(anima);
+}), { threshold: .12 });
+if (ver) $('.rv').forEach(e => ver.observe(e));
+
+function anima(el) {
+  if (calmo) return;
+  const fim = +el.dataset.conta, t0 = performance.now();
+  (function passo(t) {
+    const k = Math.max(0, Math.min((t - t0) / 1400, 1));
+    el.textContent = (el.dataset.pre || '') + Math.round(fim * (1 - (1 - k) ** 3)) + (el.dataset.pos || '');
+    if (k < 1) requestAnimationFrame(passo);
+  })(t0);
+}
+
+/* consulta de frete: o CEP segue para o checkout pelo navegador, nunca pela URL */
+const cepForm = document.getElementById('cep-form'), cep = document.getElementById('cep'), cepR = document.getElementById('cep-r'), cepB = cepForm.querySelector('button');
+cepForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = cep.value.replace(/\D/g, '');
+  if (d.length !== 8) { cepR.textContent = 'Digite os 8 números do CEP.'; cep.focus(); return; }
+  cepB.disabled = true; cepR.textContent = 'Calculando o frete...';
+  try {
+    const r = await fetch('/api/frete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cep: d }) });
+    if (!r.ok) throw 0;
+    const j = await r.json();
+    cepR.innerHTML = j.html + '<br>Total do kit com frete: <b>' + j.total + '</b>';
+    try { sessionStorage.setItem('kit_cep', d); } catch {}
+  } catch { cepR.textContent = 'Não consegui consultar agora. O frete aparece na próxima página, antes de pagar.'; }
+  cepB.disabled = false;
+});
+
+/* 5 habilidades: uma aberta por vez */
+const botoes = $('.hab button');
+botoes.forEach(b => b.addEventListener('click', () => {
+  const abrir = b.getAttribute('aria-expanded') !== 'true';
+  botoes.forEach(o => {
+    const sim = o === b && abrir;
+    o.setAttribute('aria-expanded', sim);
+    document.getElementById(o.getAttribute('aria-controls')).classList.toggle('aberto', sim);
+  });
+  if (abrir) setTimeout(() => {
+    if (b.getBoundingClientRect().top < 60) b.scrollIntoView({ block: 'start' });
+  }, 420);
+}));
+
+/* barra fixa: aparece depois do primeiro botão e some quando outro botão grande está na tela */
+const fixa = document.getElementById('fixa');
+const grandes = [...$('main .btn')];
+function barra() {
+  const passou = grandes[0].getBoundingClientRect().bottom < 0;
+  const temBotao = grandes.some(b => { const r = b.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
+  fixa.classList.toggle('mostra', passou && !temBotao);
+}
+addEventListener('scroll', barra, { passive: true });
+barra();
+
+/* barra de leitura */
+addEventListener('scroll', () => {
+  const p = document.getElementById('progresso');
+  if (p) p.style.transform = `scaleX(${scrollY / (document.documentElement.scrollHeight - innerHeight)})`;
+}, { passive: true });
+
+/* capas inclinam com o mouse (computador) */
+if (!calmo && matchMedia('(hover: hover)').matches) $('.capa').forEach(c => {
+  const i = c.querySelector('img');
+  c.addEventListener('pointermove', e => {
+    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    i.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 10}deg) scale(1.03)`;
+  });
+  c.addEventListener('pointerleave', () => i.style.transform = '');
+});
+</script>
+<script src="/consentimento.js" defer></script>
+<script src="/t.js" defer></script>
+</body>
+</html>

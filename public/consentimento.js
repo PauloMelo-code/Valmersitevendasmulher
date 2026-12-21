@@ -17,11 +17,11 @@
     window.fbq('init', pixel);
     window.fbq('track', 'PageView');
     var compra = window.LV_COMPRA;
-    if (!compra) return window.fbq('track', 'ViewContent', { content_name: 'Liderança Inteligente', value: 97, currency: 'BRL' });
+    if (!compra) return window.fbq('track', 'ViewContent', { content_name: (window.LV_ITEM || {}).nome || 'Liderança Inteligente', value: (window.LV_ITEM || {}).valor || 97, currency: 'BRL' });
     // Uma vez por pedido: recarregar o /obrigado não conta a venda de novo (eventID também deduplica na Meta).
     var chave = 'lv_compra_' + compra.id;
     if (ler(chave) === '1') return;
-    window.fbq('track', 'Purchase', { content_name: 'Liderança Inteligente', value: compra.valor, currency: 'BRL' }, { eventID: 'compra-' + compra.id });
+    window.fbq('track', 'Purchase', { content_name: compra.nome || 'Liderança Inteligente', value: compra.valor, currency: 'BRL' }, { eventID: 'compra-' + compra.id });
     gravarEm(chave, '1');
   }
 

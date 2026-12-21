@@ -1,4 +1,5 @@
 import { env, opcional, SITE_URL, URL_API } from './ambiente.ts';
+import { ehKit, KIT, semFrete } from './kit.ts';
 import { PAGINA } from './pagina.ts';
 
 // Checkout Integrado da InfinitePay (https://www.infinitepay.io/checkout-documentacao). Sem API key:
@@ -39,12 +40,14 @@ export const precoComCupom = (cupom: string | null, cupons: Readonly<Record<stri
 type PedidoLink = {
   orderNsu: string; valorCentavos: number; nome: string; email: string; telefone: string;
   cep: string; rua: string; numero: string; complemento: string | null; bairro: string; cidade: string; uf: string;
+  produto?: string; freteCentavos?: number;
 };
 
 export function corpoLink(cfg: ConfigIP, p: PedidoLink) {
   return {
     handle: cfg.handle,
-    items: [{ quantity: 1, price: p.valorCentavos, description: cfg.descricao }],
+    items: [{ quantity: 1, price: semFrete(p), description: ehKit(p) ? KIT.descricao : cfg.descricao },
+      ...(p.freteCentavos ? [{ quantity: 1, price: p.freteCentavos, description: 'Frete' }] : [])],
     order_nsu: p.orderNsu,
     redirect_url: `${cfg.site}/obrigado`,
     webhook_url: `${cfg.site}/api/infinitepay/webhook`,

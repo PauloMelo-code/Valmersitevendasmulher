@@ -4,6 +4,7 @@ import * as B from './bling.ts';
 import * as BC from './bling-conta.ts';
 import { db, erroSemDados, pool } from './db.ts';
 import { checarPagamento, INFINITEPAY, reciboOk, regraConfirmacao } from './infinitepay.ts';
+import { ehKit } from './kit.ts';
 import { avisarLider, LIDER, liderLigado } from './lider.ts';
 import * as ME from './melhorenvio.ts';
 import { enviarPurchase, metaLigada } from './meta.ts';
@@ -74,12 +75,14 @@ export async function confirmarPagamento(nsu: string, dica: Dica = {}): Promise<
     or(eq(P.transactionNsu, transactionNsu), eq(P.invoiceSlug, slug)))).limit(1);
   if (usado.length) { await pagamentoUsado(p, slug, transactionNsu); return p.status; }
 
+  // Kit sai no dia seguinte (a página promete envio antes da virada), sem esperar ENVIO_APOS_DIAS.
+  const dias = ehKit(p) ? Math.min(ENVIO_APOS_DIAS, 1) : ENVIO_APOS_DIAS;
   const agora = new Date(), metodo = texto(r.capture_method), parcelas = inteiro(r.installments), pago = inteiro(r.paid_amount) ?? p.valorCentavos;
   const recibo = reciboOk(dica.receiptUrl) ? dica.receiptUrl : p.comprovanteUrl;
   let ganhou: boolean;
   try {
     ganhou = await mudar(p.id, em('AGUARDANDO_PAGAMENTO'), {
-      status: 'PAGO', pagoEm: agora, envioPrevistoEm: new Date(agora.getTime() + ENVIO_APOS_DIAS * 24 * HORA),
+      status: 'PAGO', pagoEm: agora, envioPrevistoEm: new Date(agora.getTime() + dias * 24 * HORA),
       invoiceSlug: slug, transactionNsu, metodo, parcelas, valorPagoCentavos: pago, comprovanteUrl: recibo,
     }, 'sistema', 'pagamento confirmado', `${metodo ?? 'método ?'}${parcelas ? ` ${parcelas}x` : ''}, pago ${reais(pago)}`);
   } catch (e) {
@@ -107,6 +110,7 @@ export function avisarPedido(p: Pedido, tipo: 'novo' | 'pago'): void {
 
 // Aviso à plataforma Líder de Impacto. A tentativa é reivindicada (tentativas = valor lido) para só um processo enviar.
 export async function enviarAcesso(p: Pedido): Promise<void> {
+  if (ehKit(p)) return; // o kit é só dos livros: não libera as aulas
   if (!PAGOS.includes(p.status) || !['PENDENTE', 'ERRO'].includes(p.acessoStatus) || p.acessoTentativas >= 10) return;
   if (!liderLigado(LIDER)) {
     if (p.acessoStatus === 'PENDENTE') await mudar(p.id, eq(P.acessoStatus, 'PENDENTE'), { acessoStatus: 'DESLIGADO' }, 'sistema', 'aviso de acesso desligado', 'sem LIDER_WEBHOOK_URL/SEGREDO: liberar o treinamento manualmente');
@@ -206,7 +210,7 @@ async function notaNoBling(p: Pedido): Promise<B.NotaLida> {
     let pedido = p.blingPedidoId ?? (await BC.acharPedido(p.orderNsu));
     const retomado = !!pedido;
     if (!pedido) {
-      const produto = await BC.produto();
+      const produto = await BC.produto(p);
       const contato = p.blingContatoId ?? (await BC.acharContato(p.cpf)) ?? (await BC.criarContato(p));
       if (contato !== p.blingContatoId) await gravar({ blingContatoId: contato }, 'contato no Bling', `contato ${contato}`);
       pedido = await BC.criarPedido(B.corpoPedido(B.BLING, p, contato, produto));

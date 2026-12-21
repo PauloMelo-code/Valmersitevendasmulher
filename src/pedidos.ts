@@ -23,8 +23,8 @@ export function novoNsu(): string {
   return 'LI-' + [...crypto.randomBytes(10)].map((b) => A[b & 31]).join('');
 }
 
-type Meta = Partial<Pick<typeof P.$inferInsert, 'metaConsentimentoEm' | 'metaDados'>>;
-export async function criarPedido(d: DadosCompra & { pagina: string; valorCentavos: number } & Meta): Promise<Pedido> {
+type Extra = Partial<Pick<typeof P.$inferInsert, 'metaConsentimentoEm' | 'metaDados' | 'produto' | 'freteCentavos' | 'acessoStatus'>>;
+export async function criarPedido(d: DadosCompra & { pagina: string; valorCentavos: number } & Extra): Promise<Pedido> {
   return db.transaction(async (tx) => {
     const [p] = await tx.insert(P).values({ ...d, orderNsu: novoNsu(), modifiedBy: 'comprador' }).returning();
     await tx.insert(H).values({ pedidoId: p.id, quem: 'comprador', acao: 'pedido criado', detalhe: `valor ${reais(d.valorCentavos)}`, modifiedBy: 'comprador' });
@@ -139,6 +139,7 @@ const COLUNAS: [string, (p: Pedido) => unknown][] = [
   ['metodo', (p) => p.metodo], ['parcelas', (p) => p.parcelas], ['pago_em', (p) => p.pagoEm?.toISOString()],
   ['envio_previsto_em', (p) => p.envioPrevistoEm?.toISOString()], ['nota_chave', (p) => p.notaChave], ['nota_numero', (p) => p.notaNumero], ['rastreio', (p) => p.rastreio],
   ['acesso', (p) => p.acessoStatus], ['origem', (p) => p.origem], ['midia', (p) => p.midia], ['campanha', (p) => p.campanha], ['conjunto', (p) => p.conjunto], ['conteudo', (p) => p.conteudo],
+  ['produto', (p) => p.produto], ['frete_cobrado', (p) => (p.freteCentavos / 100).toFixed(2).replace('.', ',')],
 ];
 export async function exportarPedidosCsv(status: StatusPedido | null): Promise<string> {
   const linhas = await db.select().from(P).where(and(eq(P.isDeleted, false), status ? eq(P.status, status) : undefined)).orderBy(P.createdAt).limit(50000);

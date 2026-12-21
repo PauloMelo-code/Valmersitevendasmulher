@@ -6,6 +6,7 @@ import { fim, html, ir, lerCorpo, mesmaOrigem, PRIVADO } from './http.ts';
 import { icone, type NomeIcone } from './icones.ts';
 import { INFINITEPAY } from './infinitepay.ts';
 import { LIDER, liderLigado } from './lider.ts';
+import { ehKit, KIT } from './kit.ts';
 import { MELHOR_ENVIO } from './melhorenvio.ts';
 import { barraPainel, SCRIPT_TEMA } from './painel.ts';
 import { ESTILO } from './painel-estilo.ts';
@@ -94,7 +95,7 @@ async function lista(url: URL, ctx: Ctx): Promise<string> {
   <a class="cartao st${status ? '' : ' on'}" href="/painel/pedidos"><span class="etiqueta t-violeta">${icone('dinheiro')}Recebido</span><b class="num">${reais(r.somaPaga)}</b><small>${num(todos)} pedidos no total</small></a>
   ${STATUS_PEDIDO.map((s) => `<a class="cartao st${status === s ? ' on' : ''}" href="/painel/pedidos?status=${s}"${status === s ? ' aria-current="true"' : ''}>${chipStatus(s)}<b class="num">${num(r.porStatus[s] ?? 0)}</b></a>`).join('')}</div>`;
   const tabela = linhas.length ? `<div class="rolar"><table class="tabela"><thead><tr><th>Pedido</th><th>Status</th><th>Data</th><th>Nome</th><th>Cidade/UF</th><th>Valor</th><th>Método</th><th>Envio previsto</th><th>Rastreio</th></tr></thead><tbody>
-  ${linhas.map((p) => `<tr><td class="nome"><a href="/painel/pedidos/${p.orderNsu}">${p.orderNsu}</a></td><td>${chipStatus(p.status)}</td><td>${quando(p.createdAt)}</td><td class="quebra">${esc(p.nome)}</td><td>${esc(p.cidade)}/${esc(p.uf)}</td>
+  ${linhas.map((p) => `<tr><td class="nome"><a href="/painel/pedidos/${p.orderNsu}">${p.orderNsu}</a>${ehKit(p) ? ' <span class="etiqueta t-neutro">Kit</span>' : ''}</td><td>${chipStatus(p.status)}</td><td>${quando(p.createdAt)}</td><td class="quebra">${esc(p.nome)}</td><td>${esc(p.cidade)}/${esc(p.uf)}</td>
     <td>${reais(p.valorPagoCentavos ?? p.valorCentavos)}</td><td>${metodo(p.metodo)}${p.parcelas && p.parcelas > 1 ? ` ${p.parcelas}x` : ''}</td><td>${dia(p.envioPrevistoEm)}</td><td>${v(p.rastreio)}</td></tr>`).join('')}
   </tbody></table></div>` : `<div class="vazio-mini">Nenhum pedido${status ? ` com status "${STATUS[status][0]}"` : ''} ainda.</div>`;
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
@@ -180,7 +181,7 @@ async function detalhe(p: Pedido, url: URL, ctx: Ctx): Promise<string> {
       data-texto="${esc(`A etiqueta de ${resumo} será comprada em até 5 minutos, debitando o frete da carteira do Melhor Envio (${como}).`)}">${icone('repetir')}Tentar de novo</button>
       <form id="f-tentar" method="post" action="${base}/tentar" hidden></form></div>`);
   }
-  if (pedidos.PAGOS.includes(st)) acoes.push(`<form method="post" action="${base}/reenviar-acesso"><p>Manda de novo o aviso de compra para a plataforma Líder de Impacto.</p><button class="bt bt-contorno">${icone('enviar')}Reenviar aviso de acesso</button></form>`);
+  if (pedidos.PAGOS.includes(st) && !ehKit(p)) acoes.push(`<form method="post" action="${base}/reenviar-acesso"><p>Manda de novo o aviso de compra para a plataforma Líder de Impacto.</p><button class="bt bt-contorno">${icone('enviar')}Reenviar aviso de acesso</button></form>`);
   const extra = [st === 'AGUARDANDO_PAGAMENTO' ? 'O link de pagamento da InfinitePay continua ativo: se a pessoa pagar depois, o pedido aparece com alerta no histórico.' : '',
     pedidos.etiquetaPendente(p) ? `${pedidos.etiquetaPendente(p)}.` : '', pedidos.notaPendente(p) ? `${pedidos.notaPendente(p)}.` : ''].filter(Boolean).join(' ');
   if (ANTES_DA_ETIQUETA.includes(st)) acoes.push(`<div><p>Para de enviar o pedido. Não devolve o dinheiro: o reembolso é feito no app da InfinitePay.</p>
@@ -195,7 +196,8 @@ async function detalhe(p: Pedido, url: URL, ctx: Ctx): Promise<string> {
   <div class="pilha">${msg}<div class="g-det">
   ${cartao('local', 'azul', 'Comprador e entrega', dl([['Nome', esc(p.nome)], ['E-mail', esc(p.email)], ['Celular', esc(tel(p.telefone))], ['CPF', esc(cpf(p.cpf))],
     ['Endereço', `${esc(p.rua)}, ${esc(p.numero)}${p.complemento ? ` · ${esc(p.complemento)}` : ''}<br>${esc(p.bairro)} · ${esc(p.cidade)}/${esc(p.uf)} · CEP ${esc(cep(p.cep))}`]]))}
-  ${cartao('dinheiro', 'verde', 'Pagamento', dl([['Valor', reais(p.valorCentavos)], ['Pago', p.valorPagoCentavos == null ? '—' : reais(p.valorPagoCentavos)],
+  ${cartao('dinheiro', 'verde', 'Pagamento', dl([['Produto', ehKit(p) ? `${KIT.nome} · 2 livros, dedicatória para ${esc(p.nome)}` : 'Programa Liderança Inteligente'],
+    ['Valor', `${reais(p.valorCentavos)}${ehKit(p) ? ` (frete cobrado: ${reais(p.freteCentavos)})` : ''}`], ['Pago', p.valorPagoCentavos == null ? '—' : reais(p.valorPagoCentavos)],
     ['Método', `${metodo(p.metodo)}${p.parcelas ? ` · ${p.parcelas}x` : ''}`], ['Pago em', quando(p.pagoEm)], ['Comprovante', link(p.comprovanteUrl, 'abrir')], ['Transação', v(p.transactionNsu)]]))}
   ${cartao('nota', 'violeta', 'Nota fiscal', dl([['Número', v(p.notaNumero)], ['Situação', situacaoNota(p)], ['Chave', v(p.notaChave)],
     ['DANFE', link(p.notaDanfeUrl, 'abrir')], ['No Bling', p.blingPedidoId || p.blingNfeId ? `pedido ${v(p.blingPedidoId)} · nota ${v(p.blingNfeId)}` : '—'],
@@ -204,7 +206,7 @@ async function detalhe(p: Pedido, url: URL, ctx: Ctx): Promise<string> {
     ['Etiqueta', `${v(p.meEtiquetaId)}${p.meImpressaoUrl ? ` · ${link(p.meImpressaoUrl, 'imprimir (logado no ME)')}` : ''}`], ['Comprada em', quando(p.meCompradaEm)],
     ['Rastreio', v(p.rastreio)], ['Postado', quando(p.postadoEm)], ['Entregue', quando(p.entregueEm)], ['Tentativas', String(p.envioTentativas)],
     ...(p.envioErro ? [['Erro', `<span class="erro-envio">${esc(p.envioErro)}</span>`] as [string, string]] : [])]))}
-  ${cartao('enviar', 'violeta', 'Acesso ao treinamento', dl([['Aviso', p.acessoStatus === 'DESLIGADO' ? 'desligado: liberar manualmente' : esc(p.acessoStatus.toLowerCase())],
+  ${cartao('enviar', 'violeta', 'Acesso ao treinamento', dl([['Aviso', ehKit(p) ? 'não se aplica: o kit é só dos livros' : p.acessoStatus === 'DESLIGADO' ? 'desligado: liberar manualmente' : esc(p.acessoStatus.toLowerCase())],
     ['Enviado em', quando(p.acessoEm)], ['Tentativas', String(p.acessoTentativas)], ...(p.acessoErro ? [['Erro', esc(p.acessoErro)] as [string, string]] : []),
     ['Origem', `${v(p.origem)} · ${v(p.midia)} · ${v(p.campanha)} · ${v(p.conjunto)} · ${v(p.conteudo)}`]]))}
   </div>

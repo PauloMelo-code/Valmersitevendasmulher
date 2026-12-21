@@ -57,6 +57,13 @@
       "when": 1797119408850,
       "tag": "0007_meta_conversoes",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797861759606,
+      "tag": "0008_kit_frete",
+      "breakpoints": true
     }
   ]
 }

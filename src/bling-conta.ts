@@ -97,12 +97,15 @@ const q = (o: Record<string, string>) => new URLSearchParams(o).toString();
 const exigir = (id: string | null, oque: string) => { if (!id) throw new B.ErroBling(`O Bling não devolveu o id do ${oque}.`); return id; };
 
 // ponytail: id do produto em memória por processo; trocar o produto no Bling pede reiniciar (ou mudar o BLING_SKU).
-let produtoCache: B.Produto | null = null;
-export async function produto(): Promise<B.Produto> {
-  if (produtoCache) return produtoCache;
-  const p = B.lerProduto(await api('GET', `/produtos?${q({ 'codigos[]': B.BLING.sku })}`));
-  if (!p) throw new B.ErroBling(`SKU ${B.BLING.sku} não encontrado no Bling: confira o BLING_SKU (código do livro em Produtos).`);
-  return (produtoCache = p);
+const produtoCache = new Map<string, B.Produto>();
+export async function produto(pedido: { produto?: string } = {}): Promise<B.Produto> {
+  const sku = B.skuDe(B.BLING, pedido), ja = produtoCache.get(sku);
+  if (ja) return ja;
+  if (!sku) throw new B.ErroBling('Kit de 2 livros sem cadastro no Bling: emita a nota à mão e cole a chave, ou crie o produto do kit e preencha BLING_SKU_KIT.');
+  const p = B.lerProduto(await api('GET', `/produtos?${q({ 'codigos[]': sku })}`));
+  if (!p) throw new B.ErroBling(`SKU ${sku} não encontrado no Bling: confira o BLING_SKU (código do livro em Produtos).`);
+  produtoCache.set(sku, p);
+  return p;
 }
 
 export const acharContato = async (cpf: string) => B.primeiroId(await api('GET', `/contatos?${q({ numeroDocumento: cpf })}`));

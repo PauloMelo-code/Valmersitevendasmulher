@@ -33,7 +33,7 @@
     var a = e.target.closest && e.target.closest('.js-checkout');
     if (!a) return;
     enviar('click', { b: a.textContent.replace(/[→\s]+/g, ' ').trim() });
-    fb('track', 'InitiateCheckout', { value: 97, currency: 'BRL' });
+    fb('track', 'InitiateCheckout', { value: (window.LV_ITEM || {}).valor || 97, currency: 'BRL' });
   });
 
   var marcos = [25, 50, 75, 100], ticking = false;

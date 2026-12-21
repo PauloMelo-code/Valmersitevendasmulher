@@ -1,4 +1,5 @@
 import { opcional, URL_API } from './ambiente.ts';
+import { ehKit, KIT, semFrete } from './kit.ts';
 
 // Melhor Envio (https://docs.melhorenvio.com.br): cotação → carrinho → compra (debita a carteira) → geração → impressão.
 // Token gerado no painel do ME (env). Nada aqui grava no banco: quem orquestra e garante "comprar uma vez só" é a rotina.
@@ -28,16 +29,19 @@ export const LIVRO = { width: 15, height: 2, length: 23, weight: 0.336 };
 export type PedidoEnvio = {
   orderNsu: string; valorCentavos: number; nome: string; email: string; telefone: string; cpf: string;
   cep: string; rua: string; numero: string; complemento: string | null; bairro: string; cidade: string; uf: string; notaChave: string | null;
+  produto?: string; freteCentavos?: number;
 };
+type PedidoCotacao = Pick<PedidoEnvio, 'cep' | 'valorCentavos' | 'produto' | 'freteCentavos'>;
+export const volumeDe = (p: { produto?: string }) => (ehKit(p) ? KIT.volume : LIVRO);
 
 export const cabecalhos = (cfg: ConfigME) => ({
   Accept: 'application/json', 'Content-Type': 'application/json',
   Authorization: `Bearer ${cfg.token}`, 'User-Agent': `Pagina Lideranca Inteligente (${cfg.email})`,
 });
 
-export const corpoCotacao = (p: PedidoEnvio) => ({
+export const corpoCotacao = (p: PedidoCotacao) => ({
   from: { postal_code: REMETENTE.postal_code }, to: { postal_code: p.cep },
-  products: [{ id: 'livro', ...LIVRO, insurance_value: p.valorCentavos / 100, quantity: 1 }],
+  products: [{ id: 'livro', ...volumeDe(p), insurance_value: semFrete(p) / 100, quantity: 1 }],
 });
 
 // Mais barato entre os serviços permitidos; ignora os que voltam com `error`.
@@ -55,7 +59,8 @@ export function escolherServico(cotacao: unknown, permitidos: number[]): { servi
 }
 
 export function corpoCarrinho(cfg: ConfigME, p: PedidoEnvio, servico: number) {
-  const nota = cfg.modo === 'nota', valor = p.valorCentavos / 100;
+  const nota = cfg.modo === 'nota', valor = semFrete(p) / 100;
+  const { height, width, length, weight } = volumeDe(p);
   return {
     service: servico,
     from: { ...REMETENTE, state_register: nota ? REMETENTE.state_register : 'ISENTO' },
@@ -64,8 +69,8 @@ export function corpoCarrinho(cfg: ConfigME, p: PedidoEnvio, servico: number) {
       address: p.rua, number: p.numero, complement: p.complemento ?? '', district: p.bairro,
       city: p.cidade, state_abbr: p.uf, postal_code: p.cep, country_id: 'BR',
     },
-    products: [{ name: 'Livro Liderança Inteligente', quantity: 1, unitary_value: valor }],
-    volumes: [{ height: LIVRO.height, width: LIVRO.width, length: LIVRO.length, weight: LIVRO.weight }],
+    products: [{ name: ehKit(p) ? `${KIT.nome} (2 livros)` : 'Livro Liderança Inteligente', quantity: 1, unitary_value: valor }],
+    volumes: [{ height, width, length, weight }],
     options: {
       insurance_value: valor, receipt: false, own_hand: false, reverse: false, non_commercial: !nota,
       ...(nota ? { invoice: { key: p.notaChave } } : {}),
@@ -86,22 +91,22 @@ function legivel(status: number, body: unknown): string {
   return [`Melhor Envio respondeu ${status}`, String(o.message ?? o.error ?? ''), ...detalhes].filter(Boolean).join(' · ').slice(0, 300);
 }
 
-async function chamar(cfg: ConfigME, caminho: string, corpo: unknown): Promise<{ status: number; body: unknown }> {
+async function chamar(cfg: ConfigME, caminho: string, corpo: unknown, limite = 20_000): Promise<{ status: number; body: unknown }> {
   const r = await fetch(`${cfg.base}/api/v2/me${caminho}`, {
-    method: 'POST', headers: cabecalhos(cfg), body: JSON.stringify(corpo), signal: AbortSignal.timeout(20_000),
+    method: 'POST', headers: cabecalhos(cfg), body: JSON.stringify(corpo), signal: AbortSignal.timeout(limite),
   });
   const body = await r.json().catch(() => null);
   if (r.status === 401 || (body as { message?: string } | null)?.message === 'Unauthenticated.') throw new ErroME(legivel(401, body), 401);
   return { status: r.status, body };
 }
-async function ok(cfg: ConfigME, caminho: string, corpo: unknown): Promise<unknown> {
-  const r = await chamar(cfg, caminho, corpo);
+async function ok(cfg: ConfigME, caminho: string, corpo: unknown, limite?: number): Promise<unknown> {
+  const r = await chamar(cfg, caminho, corpo, limite);
   if (r.status < 200 || r.status > 299) throw new ErroME(legivel(r.status, r.body), r.status);
   return r.body;
 }
 
-export async function cotar(cfg: ConfigME, p: PedidoEnvio) {
-  const escolhido = escolherServico(await ok(cfg, '/shipment/calculate', corpoCotacao(p)), cfg.servicos);
+export async function cotar(cfg: ConfigME, p: PedidoCotacao, limite?: number) {
+  const escolhido = escolherServico(await ok(cfg, '/shipment/calculate', corpoCotacao(p), limite), cfg.servicos);
   if (!escolhido) throw new ErroME(`Nenhum dos serviços permitidos (${cfg.servicos.join(', ')}) atende este CEP.`);
   return escolhido;
 }

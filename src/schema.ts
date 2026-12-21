@@ -59,7 +59,9 @@ export const paginaVendasPedidos = pgTable(
     telefone: text('telefone').notNull(), cpf: text('cpf').notNull(), // só dígitos
     cep: text('cep').notNull(), rua: text('rua').notNull(), numero: text('numero').notNull(), complemento: text('complemento'),
     bairro: text('bairro').notNull(), cidade: text('cidade').notNull(), uf: text('uf').notNull(),
-    valorCentavos: integer('valor_centavos').notNull(),
+    // valor_centavos = total cobrado, já com o frete_centavos que o comprador paga (0 = grátis).
+    produto: text('produto').notNull().default('programa'), // programa | kit
+    valorCentavos: integer('valor_centavos').notNull(), freteCentavos: integer('frete_centavos').notNull().default(0),
     status: text('status').$type<StatusPedido>().notNull().default('AGUARDANDO_PAGAMENTO'),
     // InfinitePay
     checkoutUrl: text('checkout_url'), invoiceSlug: text('invoice_slug'), transactionNsu: text('transaction_nsu'),
@@ -88,6 +90,7 @@ export const paginaVendasPedidos = pgTable(
   },
   (t) => [
     check('pagina_vendas_pedidos_status_ck', sql`${t.status} in (${lista(STATUS_PEDIDO)})`),
+    check('pagina_vendas_pedidos_produto_ck', sql`${t.produto} in ('programa', 'kit')`),
     check('pagina_vendas_pedidos_acesso_ck', sql`${t.acessoStatus} in (${lista(STATUS_ACESSO)})`),
     index('pagina_vendas_pedidos_status_envio_idx').on(t.status, t.envioPrevistoEm),
     index('pagina_vendas_pedidos_created_at_idx').on(t.createdAt),

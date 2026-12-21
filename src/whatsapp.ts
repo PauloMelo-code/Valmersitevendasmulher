@@ -1,4 +1,5 @@
 import { opcional, URL_API } from './ambiente.ts';
+import { ehKit, KIT } from './kit.ts';
 import { PAGINAS, type NomePagina } from './pagina.ts';
 import type { Pedido } from './pedidos.ts';
 
@@ -13,7 +14,7 @@ export type ConfigWhats = typeof WHATS;
 export const whatsLigado = (c: ConfigWhats = WHATS) => !!(c.base && c.token && c.para);
 
 type Dados = Pick<Pedido, 'orderNsu' | 'pagina' | 'nome' | 'email' | 'telefone' | 'cpf' | 'cep' | 'rua' | 'numero' | 'complemento' | 'bairro' | 'cidade' | 'uf'
-  | 'valorCentavos' | 'valorPagoCentavos' | 'metodo' | 'parcelas' | 'campanha' | 'conteudo'>;
+  | 'valorCentavos' | 'valorPagoCentavos' | 'metodo' | 'parcelas' | 'campanha' | 'conteudo'> & Partial<Pick<Pedido, 'produto' | 'freteCentavos'>>;
 
 const brl = (c: number) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const fone = (t: string) => (t.length === 11 ? `(${t.slice(0, 2)}) ${t.slice(2, 7)}-${t.slice(7)}` : t.length === 10 ? `(${t.slice(0, 2)}) ${t.slice(2, 6)}-${t.slice(6)}` : t);
@@ -29,6 +30,7 @@ export function textoAviso(p: Dados, tipo: 'novo' | 'pago'): string {
   return [
     tipo === 'pago' ? '✅ *Venda confirmada!*' : '🛒 *Pedido novo: preencheu os dados e foi para o pagamento*',
     `Pedido ${p.orderNsu} · ${valor}`,
+    ...(ehKit(p) ? [`📚 *${KIT.nome}*: 2 livros · frete cobrado ${brl(p.freteCentavos ?? 0)}`, `✍️ Dedicatória para: ${p.nome}`] : []),
     `${pagina}${origem ? ` · anúncio: ${origem}` : ''}`,
     '',
     '*Cliente*',
@@ -41,7 +43,8 @@ export function textoAviso(p: Dados, tipo: 'novo' | 'pago'): string {
     `${p.rua}, ${p.numero}${p.complemento ? ` · ${p.complemento}` : ''}`,
     `${p.bairro} · ${p.cidade}/${p.uf} · CEP ${p.cep.replace(/^(\d{5})(\d{3})$/, '$1-$2')}`,
     '',
-    tipo === 'pago'
+    tipo === 'pago' && ehKit(p) ? 'Separe os 2 livros e escreva a dedicatória. O envio é no dia seguinte: acompanhe no painel, em Pedidos.'
+      : tipo === 'pago'
       ? 'O acesso às aulas segue por e-mail e o envio do livro anda sozinho (nota e etiqueta). Acompanhe no painel, em Pedidos.'
       : 'Ainda não pagou. Se não aparecer a venda em algumas horas, vale chamar no WhatsApp.',
   ].join('\n');

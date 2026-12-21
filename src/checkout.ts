@@ -4,17 +4,20 @@ import { esc } from './graficos.ts';
 import { fim, html, ir, lerCorpo, mesmaOrigem } from './http.ts';
 import { and, isNull } from 'drizzle-orm';
 import { erroSemDados } from './db.ts';
+import { fretar, type Frete } from './frete.ts';
+import { ehKit, KIT, kitAberto } from './kit.ts';
 import { criarLink, INFINITEPAY, lerCupom, precoAgora, precoComCupom, reciboOk } from './infinitepay.ts';
 import { dadosDoNavegador } from './meta.ts';
 import { NOME_PAGINA, PAGINA } from './pagina.ts';
 import { anotar, criarPedido, em, mudar, porNsu, type Pedido } from './pedidos.ts';
 import { avisarPedido, confirmarPagamento } from './rotina.ts';
 import { paginaVendasPedidos as P } from './schema.ts';
-import { UFS, validarCompra, type Campo } from './validar.ts';
+import { cepValido, digitos, UFS, validarCompra, type Campo } from './validar.ts';
 
 // Rotas do checkout próprio: /comprar (formulário), /obrigado (volta da InfinitePay) e o webhook.
 // Dado pessoal nunca vai para URL nem log: o order_nsu é o único identificador que circula.
 
+const KIT_ENVIO = 'Os livros são enviados em até 1 dia útil depois do pagamento, com código de rastreio';
 const preco = (c: number) => `R$ ${(c / 100).toLocaleString('pt-BR', { minimumFractionDigits: c % 100 ? 2 : 0 })}`;
 const ID = /^[\w-]{1,100}$/;
 const param = (q: URLSearchParams, k: string, re = ID) => { const v = q.get(k) ?? ''; return re.test(v) ? v : null; };
@@ -22,12 +25,12 @@ const param = (q: URLSearchParams, k: string, re = ID) => { const v = q.get(k) ?
 // ponytail: limite por IP em memória e por container (com 2 containers vira até 20 a cada 10 min); zera no restart.
 // Se /comprar virar alvo de abuso, mover a contagem para o Postgres.
 const JANELA = 10 * 60_000, MAX = 10, porIp = new Map<string, number[]>();
-export function limitado(ip: string, agora = Date.now()): boolean {
+export function limitado(ip: string, agora = Date.now(), max = MAX): boolean {
   if (porIp.size > 5000) porIp.clear();
   const t = (porIp.get(ip) ?? []).filter((x) => agora - x < JANELA);
   t.push(agora);
   porIp.set(ip, t);
-  return t.length > MAX;
+  return t.length > max;
 }
 // Atrás do proxy do Easypanel o socket é o proxy: vale o último IP do X-Forwarded-For (o que o proxy anexou, não o que o cliente mandou).
 const ipDe = (req: http.IncomingMessage) => String(req.headers['x-forwarded-for'] ?? '').split(',').pop()?.trim() || req.socket.remoteAddress || '?';
@@ -44,7 +47,7 @@ main{max-width:1080px;margin:0 auto;padding:24px 16px 48px;display:grid;gap:24px
 h1{margin:0;font:800 26px/1.2 Montserrat,sans-serif;letter-spacing:-.3px}h2{margin:0 0 12px;font:700 18px/1.3 Montserrat,sans-serif}
 .oferta,.cartao{background:linear-gradient(180deg,rgba(19,38,80,.6),rgba(10,23,51,.7));border:1px solid var(--linha);border-radius:18px;padding:20px}
 .prod{display:flex;gap:16px;align-items:center}.prod img{width:84px;height:auto;border-radius:6px;flex:none;box-shadow:0 10px 24px -8px rgba(0,0,0,.6)}
-.prod p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.dupla{flex-wrap:wrap}.dupla>div{flex:1 1 200px}.prod p{margin:4px 0 0;color:var(--mut);font-size:14px}
 .valor{margin:18px 0 6px;font:400 54px/1 'Bebas Neue',sans-serif;color:#fff}.valor small{font:600 14px Inter,sans-serif;color:var(--mut);margin-left:6px}
 .formas{margin:0 0 16px;color:var(--gold-hi);font-weight:600;font-size:15px}
 .valor s{font-size:30px;color:var(--mut);margin-right:6px}
@@ -64,6 +67,7 @@ input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 
 .enviar{width:100%;min-height:58px;margin-top:8px;border:0;border-radius:12px;cursor:pointer;color:#0A1430;font:800 16px Montserrat,sans-serif;letter-spacing:.5px;
   background:linear-gradient(135deg,#A87B2A,var(--gold) 40%,var(--gold-hi) 75%,var(--gold));box-shadow:0 14px 34px -12px rgba(212,168,85,.7)}
 .enviar:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}.enviar[disabled]{cursor:wait;opacity:.8}
+.frete-l{margin:0;padding:12px 14px;border-radius:12px;border:1px solid rgba(155,227,181,.25);background:rgba(155,227,181,.06);font-size:15px}.frete-l b{color:#9BE3B5}.frete-l s{color:var(--mut)}
 .seguro{margin:12px 0 0;text-align:center;color:var(--mut);font-size:13.5px}
 .rodape{border-top:1px solid var(--linha);color:#7D8AA5;font-size:13px}.rodape div{max-width:1080px;margin:0 auto;padding:20px 16px;display:flex;flex-wrap:wrap;gap:6px 16px}
 .rodape a{color:#9AA6BF}
@@ -132,11 +136,15 @@ const CAMPOS: Record<Exclude<Campo, 'uf'>, Def> = {
 // Ordem dos campos na tela (o Estado vem logo após o CEP): o foco vai para o primeiro erro visível.
 const ORDEM: Campo[] = ['nome', 'email', 'celular', 'cpf', 'cep', 'rua', 'numero', 'complemento', 'bairro', 'cidade', 'uf'];
 
-function paginaCompra(f: URLSearchParams, erros: Partial<Record<Campo, string>> = {}): string {
+// Linha do frete do kit: o mesmo texto sai do servidor (sem JS, ou voltando com erro) e do /api/frete.
+const freteHtml = (fr: Frete) => `Frete: ${fr.centavos ? `${!fr.estimado && fr.custo > fr.centavos ? `<s>${preco(fr.custo)}</s> ` : ''}<b>${preco(fr.centavos)}</b>` : '<b>grátis</b>'}${fr.prazo ? ` · chega em até ${fr.prazo} dias úteis depois do envio` : ''}`;
+
+function paginaCompra(f: URLSearchParams, erros: Partial<Record<Campo, string>> = {}, frete: Frete | null = null, avisoFrete = ''): string {
+  const kit = f.get('produto') === 'kit';
   const primeiro = ORDEM.find((k) => erros[k]);
   const pe = (k: Campo, dica?: string) => `${erros[k] ? `<p class="erro" id="e-${k}">${esc(erros[k])}</p>` : ''}${dica !== undefined ? `<p class="dica" id="d-${k}"${k === 'cep' ? ' aria-live="polite"' : ''}>${dica}</p>` : ''}`;
   const campo = (k: Exclude<Campo, 'uf'>) => {
-    const d = CAMPOS[k], ds = [erros[k] ? `e-${k}` : '', d.dica !== undefined ? `d-${k}` : ''].filter(Boolean).join(' ');
+    const d = kit && k === 'email' ? { ...CAMPOS.email, dica: 'O código de rastreio chega neste e-mail.' } : CAMPOS[k], ds = [erros[k] ? `e-${k}` : '', d.dica !== undefined ? `d-${k}` : ''].filter(Boolean).join(' ');
     return `<div><label for="${k}">${d.rotulo}</label><input id="${k}" name="${k}" ${d.attrs}${k === 'complemento' ? '' : ' required'} value="${esc(f.get(k) ?? '')}"${erros[k] ? ' aria-invalid="true"' : ''}${ds ? ` aria-describedby="${ds}"` : ''}${primeiro === k ? ' autofocus' : ''}>${pe(k, d.dica)}</div>`;
   };
   const uf = f.get('uf') ?? '';
@@ -144,36 +152,39 @@ function paginaCompra(f: URLSearchParams, erros: Partial<Record<Campo, string>> 
 <option value="">UF</option>${UFS.map((u) => `<option${u === uf ? ' selected' : ''}>${u}</option>`).join('')}</select>${pe('uf')}</div>`;
   const ocultos = ['visitante', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']
     .map((k) => `<input type="hidden" name="${k}" value="${esc((f.get(k) ?? '').slice(0, 120))}">`).join('');
-  const resumo = Object.keys(erros).length ? `<p class="aviso" role="alert">Confira ${Object.keys(erros).length > 1 ? 'os campos marcados' : 'o campo marcado'} abaixo.</p>` : '';
+  const resumo = Object.keys(erros).length ? `<p class="aviso" role="alert">Confira ${Object.keys(erros).length > 1 ? 'os campos marcados' : 'o campo marcado'} abaixo.</p>` : avisoFrete ? `<p class="aviso" role="alert">${avisoFrete}</p>` : '';
   // A caixa de cupom só aparece para quem chega com ?cupom= no link (ex.: o da palestra): quem vem do anúncio não sai
   // para caçar código. "Aplicar" recarrega o /comprar por GET; o POST revalida o código no servidor.
-  const digitado = (f.get('cupom') ?? '').trim().slice(0, 30), cupom = lerCupom(digitado);
-  const valor = precoComCupom(cupom), cheio = precoAgora();
+  const digitado = (kit ? '' : f.get('cupom') ?? '').trim().slice(0, 30), cupom = lerCupom(digitado);
+  const valor = kit ? KIT.precoCentavos + (frete?.centavos ?? 0) : precoComCupom(cupom), cheio = kit ? valor : precoAgora();
   const caixaCupom = Object.keys(PAGINA.cupons).length && digitado ? `<form class="cupom" method="get" action="/comprar">
     <label for="cupom">Cupom de desconto</label><div class="cupom-l"><input id="cupom" name="cupom" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(digitado)}"${digitado && !cupom ? ' aria-invalid="true" aria-describedby="e-cupom"' : ''}><button type="submit">Aplicar</button></div>
     ${cupom ? `<p class="cupom-ok" role="status">Cupom ${esc(cupom)} aplicado.</p>` : digitado ? '<p class="erro" id="e-cupom" role="alert">Cupom inválido. Confira o código.</p>' : ''}
     ${ocultos}</form>` : '';
 
-  const entrega = PAGINA.emMaos ? ['Entrega em mãos em Maringá', 'Incluída'] : ['Frete para todo o Brasil', 'Grátis'];
+  const entrega = kit ? ['Frete', frete ? (frete.centavos ? preco(frete.centavos) : 'Grátis') : 'Informe o CEP'] : PAGINA.emMaos ? ['Entrega em mãos em Maringá', 'Incluída'] : ['Frete para todo o Brasil', 'Grátis'];
   return moldura('Finalizar compra', `<main>
 <section class="oferta" aria-labelledby="t-oferta">
   <p class="rot">Resumo do pedido</p>
-  <div class="prod"><img src="/img/livro-lideranca-inteligente.jpg" alt="Livro Liderança Inteligente, de Valmer Albuquerque" width="84" height="120">
-  <div><h1 id="t-oferta">Liderança Inteligente</h1><p class="por">${FOTO_AUTOR ? `<img src="${FOTO_AUTOR}" alt="" width="28" height="28">` : ''}de Valmer Albuquerque · Editora Signature</p></div></div>
-  <ul class="linhas">
+  <div class="prod${kit ? ' dupla' : ''}">${kit ? '<img src="/assets/img/kit-lideranca-inteligente.webp" alt="Livro Liderança Inteligente" width="84" height="106"><img src="/assets/img/kit-saude-mental.webp" alt="Livro Saúde Mental: Uma Conversa Necessária" width="70" height="106" style="width:70px">'
+    : '<img src="/img/livro-lideranca-inteligente.jpg" alt="Livro Liderança Inteligente, de Valmer Albuquerque" width="84" height="120">'}
+  <div><h1 id="t-oferta">${kit ? KIT.nome : 'Liderança Inteligente'}</h1><p class="por">${FOTO_AUTOR ? `<img src="${FOTO_AUTOR}" alt="" width="28" height="28">` : ''}de Valmer Albuquerque · Editora Signature</p></div></div>
+  <ul class="linhas">${kit ? `
+    <li><span>${OK}Livro físico Liderança Inteligente, com dedicatória para você</span></li>
+    <li><span>${OK}Livro físico Saúde Mental: Uma Conversa Necessária</span></li>` : `
     <li><span>${OK}Livro físico Liderança Inteligente</span></li>
     <li><span>${OK}Líder na Prática · 15 aulas online</span></li>
     <li><span>${OK}${esc(PAGINA.treinamento)}</span></li>
     <li><span>${OK}3 manuais práticos</span></li>${PAGINA.bonus ? `
-    <li><span>${OK}Bônus: ${esc(PAGINA.bonus)}</span></li>` : ''}
-    <li class="ent"><span>${entrega[0]}</span><b>${entrega[1]}</b></li>
+    <li><span>${OK}Bônus: ${esc(PAGINA.bonus)}</span></li>` : ''}`}
+    <li class="ent"><span>${entrega[0]}</span><b id="r-frete">${entrega[1]}</b></li>
   </ul>
-  <div class="total"><span>Total</span><div><div class="valor">${valor < cheio ? `<s>${preco(cheio)}</s> ` : ''}${preco(valor)}</div>
+  <div class="total"><span>Total</span><div><div class="valor" id="r-total">${valor < cheio ? `<s>${preco(cheio)}</s> ` : ''}${preco(valor)}</div>
   <p class="formas">à vista no Pix ou em até 12x no cartão</p></div></div>${caixaCupom}
   <div class="garantia">${ESCUDO}<div><b>Garantia de 7 dias</b><p>Não gostou? Peça o reembolso em até 7 dias e devolvemos o seu dinheiro.</p></div></div>
   <ul class="itens">
-    <li>${OK}<span><b>${PAGINA.emMaos ? 'Entrega em mãos:' : 'Envio:'}</b> ${PAGINA.envio}.</span></li>
-    <li>${OK}<span><b>Acesso imediato</b> às aulas e aos manuais no seu e-mail, logo após a confirmação do pagamento.</span></li>
+    <li>${OK}<span><b>${PAGINA.emMaos ? 'Entrega em mãos:' : 'Envio:'}</b> ${kit ? KIT_ENVIO : PAGINA.envio}.</span></li>${kit ? '' : `
+    <li>${OK}<span><b>Acesso imediato</b> às aulas e aos manuais no seu e-mail, logo após a confirmação do pagamento.</span></li>`}
   </ul>
 </section>
 <section class="cartao" aria-labelledby="t-dados">
@@ -181,9 +192,10 @@ function paginaCompra(f: URLSearchParams, erros: Partial<Record<Campo, string>> 
   <h2 id="t-dados">${PAGINA.emMaos ? 'Seus dados' : 'Seus dados para entrega'}</h2>${resumo}
   <form id="compra" method="post" action="/comprar" novalidate class="grade">
     ${campo('nome')}${campo('email')}<div class="lin">${campo('celular')}${campo('cpf')}</div>
-    ${campo('cep')}
+    ${campo('cep')}${kit ? `
+    <p class="frete-l" id="frete-l" aria-live="polite"${frete ? '' : ' hidden'}>${frete ? freteHtml(frete) : ''}</p>` : ''}
     <div id="endereco" class="grade">${campo('rua')}<div class="lin">${campo('numero')}${campo('complemento')}</div>${campo('bairro')}<div class="lin">${campo('cidade')}${selUf}</div></div>
-    ${ocultos}${cupom ? `<input type="hidden" name="cupom" value="${esc(cupom)}">` : ''}<input type="hidden" name="consentimento">
+    ${ocultos}${cupom ? `<input type="hidden" name="cupom" value="${esc(cupom)}">` : ''}${kit ? `<input type="hidden" name="produto" value="kit"><input type="hidden" name="frete" value="${frete?.centavos ?? ''}">` : ''}<input type="hidden" name="consentimento">
     <button class="enviar" type="submit">${CADEADO}<span>Continuar para o pagamento</span></button>
     <div class="pag-seguro">${CADEADO}<div><b>Pagamento seguro pela InfinitePay</b><p>Pix ou cartão em até 12x. No próximo passo você paga no ambiente da InfinitePay: os dados do cartão não passam por este site.</p></div></div>
     <p class="seguro">Seus dados são usados só para este pedido e para a nota fiscal, conforme a <a href="/privacidade">política de privacidade</a>.
@@ -202,10 +214,21 @@ function paginaCompra(f: URLSearchParams, erros: Partial<Record<Campo, string>> 
     aviso.textContent='Buscando o endereço...';
     fetch('https://viacep.com.br/ws/'+d+'/json/').then(function(r){return r.json()}).then(function(j){
       if(j.erro)throw 0;por('rua',j.logradouro);por('bairro',j.bairro);por('cidade',j.localidade);por('uf',j.uf);
-      aviso.textContent='';end.hidden=false;(f.elements.rua.value?f.elements.numero:f.elements.rua).focus();
+      aviso.textContent='';end.hidden=false;if(document.activeElement===f.elements.cep)(f.elements.rua.value?f.elements.numero:f.elements.rua).focus();
     }).catch(function(){end.hidden=false;aviso.textContent='Não encontramos este CEP. Preencha o endereço abaixo.'});
   });
-  f.addEventListener('submit',function(){end.hidden=false;try{f.elements.visitante.value=localStorage.getItem('lv_id')||'';f.elements.consentimento.value=localStorage.getItem('lv_consentimento')||''}catch(e){}b.disabled=true;b.lastChild.textContent='Indo para o pagamento...'});
+${kit ? `  var fl=document.getElementById('frete-l'),rf=document.getElementById('r-frete'),rt=document.getElementById('r-total'),pedido=0;
+  f.elements.cep.addEventListener('input',function(){
+    var d=this.value.replace(/\\D/g,''),n=++pedido;f.elements.frete.value='';
+    if(d.length!==8){fl.hidden=true;rf.textContent='Informe o CEP';return}
+    fl.hidden=false;fl.textContent='Calculando o frete...';
+    fetch('/api/frete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cep:d})}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+      if(n!==pedido)return;f.elements.frete.value=j.centavos;fl.innerHTML=j.html+' · <b>Total '+j.total+'</b>';rf.textContent=j.frete;rt.textContent=j.total;
+    }).catch(function(){if(n===pedido)fl.textContent='O frete aparece no próximo passo, antes do pagamento.'});
+  });
+  // CEP já consultado na página do kit: vem pelo navegador, nunca pela URL.
+  try{var c=sessionStorage.getItem('kit_cep');if(c&&!f.elements.cep.value){f.elements.cep.value=c;f.elements.cep.dispatchEvent(new Event('input'))}}catch(e){}
+` : ''}  f.addEventListener('submit',function(){end.hidden=false;try{f.elements.visitante.value=localStorage.getItem('lv_id')||'';f.elements.consentimento.value=localStorage.getItem('lv_consentimento')||''}catch(e){}b.disabled=true;b.lastChild.textContent='Indo para o pagamento...'});
   addEventListener('pageshow',function(){b.disabled=false;b.lastChild.textContent='Continuar para o pagamento'});
 })();
 </script>
@@ -226,10 +249,11 @@ function paginaObrigado(p: Pedido | undefined, q: URLSearchParams, t: number): s
   const nome = esc(p.nome.split(' ')[0]);
   if (p.status === 'CANCELADO') return mensagem('Pedido cancelado', `<p>Este pedido foi cancelado. Dúvidas: <a href="mailto:${esc(EMPRESA.CONTATO)}">${esc(EMPRESA.CONTATO)}</a> (pedido ${esc(p.orderNsu)}).</p>`);
   if (p.status !== 'AGUARDANDO_PAGAMENTO') return mensagem(`Pagamento confirmado, ${nome}!`,
-    `<p>Obrigado pela compra. O acesso ao Líder na Prática, ao treinamento ${esc(PAGINA.treinamento.split(' · ')[0])} e aos 3 manuais chega no seu e-mail.</p>
+    ehKit(p) ? `<p>Obrigado pela compra do ${KIT.nome}. Os dois livros vão para o endereço que você informou, e o Liderança Inteligente segue com a dedicatória para você.</p>
+<p>${KIT_ENVIO}.</p><p>Pedido ${esc(p.orderNsu)}</p>` : `<p>Obrigado pela compra. O acesso ao Líder na Prática, ao treinamento ${esc(PAGINA.treinamento.split(' · ')[0])} e aos 3 manuais chega no seu e-mail.</p>
 <p>${PAGINA.envio}.</p><p>Pedido ${esc(p.orderNsu)}</p>`,
     // Purchase da Meta: só com pagamento confirmado e só se o comprador aceitou os cookies (consentimento.js).
-    `${PIXEL_TAG}<script>window.LV_COMPRA=${JSON.stringify({ id: p.orderNsu, valor: p.valorCentavos / 100 }).replaceAll('<', '\\u003c')}</script>
+    `${PIXEL_TAG}<script>window.LV_COMPRA=${JSON.stringify({ id: p.orderNsu, valor: p.valorCentavos / 100, nome: ehKit(p) ? KIT.nome : 'Liderança Inteligente' }).replaceAll('<', '\\u003c')}</script>
 <script src="/consentimento.js" defer></script>`);
   if (t >= 12) return mensagem('Estamos confirmando seu pagamento',
     `<p>${nome}, a confirmação está demorando um pouco mais que o normal (no Pix e no cartão costuma ser imediata). Você receberá o e-mail de acesso assim que o pagamento for confirmado.</p><p>Pedido ${esc(p.orderNsu)}</p>`);
@@ -262,20 +286,43 @@ async function comprar(req: http.IncomingMessage, res: http.ServerResponse) {
   if (corpo === null) return fim(res, 413, 'Formulário grande demais');
   const form = new URLSearchParams(corpo);
   const { dados, erros } = validarCompra(form);
-  if (!dados) return html(res, 422, paginaCompra(form, erros), req);
-  const cupom = lerCupom(form.get('cupom'));
+  const kit = form.get('produto') === 'kit';
+  if (kit && !kitAberto()) return html(res, 410, mensagem('A oferta do kit terminou', '<p>O Kit Fora da Curva 2027 não está mais à venda.</p><p><a class="bt" href="/">Conhecer o Programa</a></p>'));
+  const cep = digitos(form.get('cep') ?? ''), frete = kit && cepValido(form.get('cep') ?? '') ? await fretar(cep) : null;
+  if (!dados) return html(res, 422, paginaCompra(form, erros, frete), req);
+  // O frete é sempre o do servidor. Se a pessoa não viu este valor (sem JS, ou a cotação mudou), vê o total antes de pagar.
+  if (frete && form.get('frete') !== String(frete.centavos)) return html(res, 422, paginaCompra(form, {}, frete,
+    `Frete calculado para o seu CEP: ${frete.centavos ? preco(frete.centavos) : 'grátis'}. O total é ${preco(KIT.precoCentavos + frete.centavos)}. Confira e continue.`), req);
+  const cupom = kit ? null : lerCupom(form.get('cupom'));
   let p: Pedido;
   try {
     // LGPD: só quem aceitou os cookies no banner tem os dados guardados para o Purchase enviado pelo servidor.
     const meta = form.get('consentimento') === 'aceito' ? { metaConsentimentoEm: new Date(), metaDados: dadosDoNavegador(req, ipDe(req)) } : {};
-    p = await criarPedido({ ...dados, pagina: NOME_PAGINA, valorCentavos: precoComCupom(cupom), ...meta });
+    p = await criarPedido({ ...dados, pagina: NOME_PAGINA, ...meta, ...(frete
+      ? { produto: 'kit', valorCentavos: KIT.precoCentavos + frete.centavos, freteCentavos: frete.centavos, acessoStatus: 'DESLIGADO' }
+      : { valorCentavos: precoComCupom(cupom) }) });
   } catch (e) {
     console.error('checkout: falha ao gravar o pedido:', erroSemDados(e)); // nunca o erro cru: ele traz os dados do comprador
     return html(res, 503, mensagem('Não conseguimos registrar seu pedido', '<p>Tivemos uma falha momentânea. Volte e tente de novo em alguns instantes.</p>'));
   }
   if (cupom) await anotar(p.id, 'sistema', 'cupom aplicado', cupom).catch((e) => console.error(`cupom ${p.orderNsu}:`, erroSemDados(e)));
+  if (frete) await anotar(p.id, 'sistema', 'frete do kit', `cobrado ${preco(frete.centavos)} · custo ${frete.estimado ? 'estimado' : 'cotado'} ${preco(frete.custo)} · a editora paga ${preco(frete.custo - frete.centavos)}`)
+    .catch((e) => console.error(`frete ${p.orderNsu}:`, erroSemDados(e)));
   avisarPedido(p, 'novo');
   return irParaPagamento(res, p);
+}
+
+// Consulta de frete do kit (página /kit e /comprar). POST: o CEP não vai para URL nem log.
+async function consultarFrete(req: http.IncomingMessage, res: http.ServerResponse) {
+  if (!mesmaOrigem(req)) return fim(res, 403, 'Origem inválida');
+  if (!kitAberto()) return fim(res, 404, 'Kit encerrado');
+  if (limitado(`frete ${ipDe(req)}`, Date.now(), 30)) return fim(res, 429, 'Muitas consultas');
+  let cep = '';
+  try { cep = String((JSON.parse((await lerCorpo(req, 200)) ?? '') as { cep?: unknown }).cep ?? ''); } catch { /* cai no 400 */ }
+  if (!cepValido(cep)) return fim(res, 400, 'CEP inválido');
+  const f = await fretar(digitos(cep));
+  return fim(res, 200, JSON.stringify({ centavos: f.centavos, html: freteHtml(f), frete: f.centavos ? preco(f.centavos) : 'Grátis', total: preco(KIT.precoCentavos + f.centavos) }),
+    { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
 }
 
 async function tentarDeNovo(req: http.IncomingMessage, res: http.ServerResponse) {
@@ -324,14 +371,17 @@ async function obrigado(req: http.IncomingMessage, res: http.ServerResponse, q: 
 
 // No GET só passam visitante e UTMs: link de terceiro não pré-preenche nome, CPF nem endereço de entrega.
 const soCampanha = (q: URLSearchParams) => new URLSearchParams(
-  ['visitante', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'cupom'].flatMap((k) => (q.has(k) ? [[k, q.get(k)!]] : [])));
+  ['visitante', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'cupom', 'produto'].flatMap((k) => (q.has(k) ? [[k, q.get(k)!]] : [])));
 
 // true = a rota é do checkout (respondida aqui).
 export async function rotaCheckout(req: http.IncomingMessage, res: http.ServerResponse, url: URL): Promise<boolean> {
   const r = url.pathname, m = req.method;
+  if (r === '/kit' || r === '/kit.html') { if (kitAberto()) return false; ir(res, '/'); return true; }
+  if (r === '/api/frete' && m === 'POST') { await consultarFrete(req, res); return true; }
   if (r !== '/comprar' && r !== '/comprar/tentar' && r !== '/obrigado' && r !== '/api/infinitepay/webhook') return false;
   if (!INFINITEPAY.handle) { if (r === '/comprar' && m === 'GET') ir(res, '/'); else fim(res, 404, 'Checkout desligado'); return true; }
-  if (r === '/comprar' && m === 'GET') html(res, 200, paginaCompra(soCampanha(url.searchParams)), req);
+  if (r === '/comprar' && m === 'GET' && url.searchParams.get('produto') === 'kit' && !kitAberto()) ir(res, '/');
+  else if (r === '/comprar' && m === 'GET') html(res, 200, paginaCompra(soCampanha(url.searchParams)), req);
   else if (r === '/comprar' && m === 'POST') await comprar(req, res);
   else if (r === '/comprar/tentar' && m === 'POST') await tentarDeNovo(req, res);
   else if (r === '/api/infinitepay/webhook' && m === 'POST') await webhook(req, res);

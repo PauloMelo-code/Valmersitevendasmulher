@@ -1,5 +1,6 @@
 import { esc } from './graficos.ts';
-import { LIVRO, REMETENTE } from './melhorenvio.ts';
+import { ehKit, KIT, semFrete } from './kit.ts';
+import { REMETENTE, volumeDe } from './melhorenvio.ts';
 import type { Pedido } from './pedidos.ts';
 import type { StatusPedido } from './schema.ts';
 
@@ -8,7 +9,7 @@ import type { StatusPedido } from './schema.ts';
 
 export const STATUS_FICHA: StatusPedido[] = ['PAGO', 'AGUARDANDO_NOTA'];
 export type PedidoFicha = Pick<Pedido, 'orderNsu' | 'status' | 'nome' | 'cpf' | 'email' | 'telefone' | 'cep' | 'rua' | 'numero' | 'complemento'
-  | 'bairro' | 'cidade' | 'uf' | 'valorCentavos' | 'valorPagoCentavos' | 'metodo' | 'parcelas' | 'pagoEm' | 'notaChave' | 'notaNumero'>;
+  | 'bairro' | 'cidade' | 'uf' | 'valorCentavos' | 'valorPagoCentavos' | 'metodo' | 'parcelas' | 'pagoEm' | 'notaChave' | 'notaNumero'> & Partial<Pick<Pedido, 'produto' | 'freteCentavos'>>;
 
 const mascara = (s: string, m: RegExp, f: string) => s.replace(m, f);
 export const cpf = (s: string) => mascara(s, /^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4');
@@ -17,13 +18,13 @@ export const cep = (s: string) => mascara(s, /^(\d{5})(\d{3})$/, '$1-$2');
 const brl = (c: number) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const dia = (d: Date | null) => (d ? new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short' }).format(d) : '—');
 const forma = (m: string | null) => (m === 'pix' ? 'Pix' : m === 'credit_card' ? 'Cartão de crédito' : m ? esc(m) : '—');
-const kg = String(LIVRO.weight).replace('.', ',');
 const R = REMETENTE;
 
 const linhas = (l: [string, string][]) => `<dl>${l.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
 const caixa = (t: string) => `<li><span class="cx"></span>${t}</li>`;
 
 function folha(p: PedidoFicha): string {
+  const vol = volumeDe(p), kg = String(vol.weight).replace('.', ','), kit = ehKit(p);
   const end = `${esc(p.rua)}, ${esc(p.numero)}${p.complemento ? `, ${esc(p.complemento)}` : ''} · ${esc(p.bairro)} · ${esc(p.cidade)}/${esc(p.uf)}`;
   const juros = p.valorPagoCentavos != null && p.valorPagoCentavos !== p.valorCentavos
     ? ` <small>(pago ${brl(p.valorPagoCentavos)}${p.parcelas && p.parcelas > 1 ? ` em ${p.parcelas}x` : ''}: os juros ficam com a InfinitePay)</small>` : '';
@@ -37,15 +38,15 @@ function folha(p: PedidoFicha): string {
     ['CPF', esc(cpf(p.cpf))], ['E-mail', esc(p.email)], ['Celular', esc(tel(p.telefone))],
     ['Endereço', `${end} · CEP ${esc(cep(p.cep))}`],
     ['Pedido na loja', esc(p.orderNsu)],
-    ['Item', `Livro Liderança Inteligente · quantidade 1 · <b>${brl(p.valorCentavos)}</b>${juros}`],
+    ['Item', `${kit ? `${KIT.nome}: Liderança Inteligente (com dedicatória para ${esc(p.nome)}) + Saúde Mental` : 'Livro Liderança Inteligente'} · quantidade 1 · <b>${brl(semFrete(p))}</b>${juros}`],
     ['Pagamento', `${forma(p.metodo)} · 1 parcela de ${brl(p.valorCentavos)}`],
-    ['Transporte', `Frete por conta do remetente (CIF) · R$ 0,00 · 1 volume · ${kg} kg`],
+    ['Transporte', `Frete por conta do remetente (CIF) · ${brl(p.freteCentavos ?? 0)} · 1 volume · ${kg} kg`],
     ['Chave da NF-e', chave],
   ])}</div>
   <div class="bloco"><h3><b>2</b> Melhor Envio · etiqueta</h3>${linhas([
     ['CEP', `de ${cep(R.postal_code)} para <b>${esc(cep(p.cep))}</b>`],
-    ['Pacote', `${LIVRO.width} × ${LIVRO.length} × ${LIVRO.height} cm · ${kg} kg (use a medida real se a embalagem for maior)`],
-    ['Valor segurado', brl(p.valorCentavos)],
+    ['Pacote', `${vol.width} × ${vol.length} × ${vol.height} cm · ${kg} kg (use a medida real se a embalagem for maior)`],
+    ['Valor segurado', brl(semFrete(p))],
     ['Documento', 'Nota fiscal: a chave acima (não usar declaração de conteúdo)'],
     ['Serviço', 'Correios PAC ou SEDEX, o mais barato'],
     ['Destinatário', `${esc(p.nome)} · CPF ${esc(cpf(p.cpf))} · ${esc(tel(p.telefone))}`],
@@ -54,7 +55,7 @@ function folha(p: PedidoFicha): string {
   <div class="bloco"><h3><b>3</b> Checklist</h3><ul class="check">
     ${caixa('NF-e autorizada no Bling e DANFE impresso')}${caixa('Etiqueta paga e impressa no Melhor Envio')}
     ${caixa('Etiqueta e DANFE presos no pacote')}${caixa('Postado nos Correios em ____/____/______')}
-    ${caixa('Rastreio enviado ao comprador')}${caixa('Treinamento liberado no Líder de Impacto')}</ul>
+    ${caixa('Rastreio enviado ao comprador')}${caixa(kit ? 'Dedicatória escrita e os 2 livros no pacote' : 'Treinamento liberado no Líder de Impacto')}</ul>
   <p class="alerta">Não cole esta chave no painel: o sistema compraria uma segunda etiqueta para o mesmo livro.</p></div>
 </section>`;
 }

@@ -1,4 +1,5 @@
 import type http from 'node:http';
+import { ehKit, KIT } from './kit.ts';
 import { opcional, PIXEL, SITE_URL, URL_API } from './ambiente.ts';
 
 // Purchase pelo servidor (API de Conversões da Meta). Repete o que o Pixel do /obrigado já manda (consentimento.js),
@@ -19,7 +20,7 @@ export function dadosDoNavegador(req: http.IncomingMessage, ip: string): DadosMe
   return { url: `${SITE_URL}/obrigado`, ip, ua: String(req.headers['user-agent'] ?? '').slice(0, 500), fbp: cookie('_fbp'), fbc: cookie('_fbc') };
 }
 
-type Venda = { orderNsu: string; valorCentavos: number; pagoEm: Date; metaDados: DadosMeta };
+type Venda = { produto?: string; orderNsu: string; valorCentavos: number; pagoEm: Date; metaDados: DadosMeta };
 
 // Devolve '' se a Meta aceitou ou a mensagem do erro. O token vai no corpo, nunca na URL (URL aparece em log).
 export async function enviarPurchase(p: Venda): Promise<string> {
@@ -32,7 +33,7 @@ export async function enviarPurchase(p: Venda): Promise<string> {
           event_name: 'Purchase', event_time: Math.floor(p.pagoEm.getTime() / 1000), event_id: `compra-${p.orderNsu}`,
           action_source: 'website', event_source_url: d.url,
           user_data: { client_ip_address: d.ip, client_user_agent: d.ua, fbp: d.fbp, fbc: d.fbc },
-          custom_data: { currency: 'BRL', value: p.valorCentavos / 100, content_name: 'Liderança Inteligente', order_id: p.orderNsu },
+          custom_data: { currency: 'BRL', value: p.valorCentavos / 100, content_name: ehKit(p) ? KIT.nome : 'Liderança Inteligente', order_id: p.orderNsu },
         }],
         ...(META.teste ? { test_event_code: META.teste } : {}),
         access_token: META.token,

@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { opcional, URL_API } from './ambiente.ts';
+import { ehKit, semFrete } from './kit.ts';
 
 // Bling API v3 (NF-e da Editora Signature): configuração, cifra dos tokens, state do OAuth, corpos e leitura das respostas.
 // Nada aqui toca o banco (os testes de unidade importam sem DATABASE_URL); tokens guardados e chamadas autenticadas: bling-conta.ts.
@@ -10,6 +11,7 @@ export const BLING = {
   clientId: opcional('BLING_CLIENT_ID', /^[\w-]{8,100}$/, 'deve ser o Client ID do app no Bling'),
   clientSecret: opcional('BLING_CLIENT_SECRET', /^\S{16,200}$/, 'deve ser o Client Secret do app no Bling', true),
   sku: opcional('BLING_SKU', /^[^\s<>"']{1,60}$/, 'deve ser o código (SKU) do livro no Bling, sem espaço'),
+  skuKit: opcional('BLING_SKU_KIT', /^[^\s<>"']{1,60}$/, 'deve ser o código (SKU) do kit de 2 livros no Bling, sem espaço'), // vazio = nota do kit é manual
   formaPagamentoId: id('BLING_FORMA_PAGAMENTO_ID'), // cartão e qualquer outro método
   formaPagamentoPixId: id('BLING_FORMA_PAGAMENTO_PIX_ID'), // opcional: pedido pago com Pix; vazio = usa a de cima
   lojaId: id('BLING_LOJA_ID'),
@@ -134,7 +136,9 @@ export async function pedirToken(c: ConfigBling, corpo: Record<string, string>, 
 export type PedidoNota = {
   orderNsu: string; valorCentavos: number; nome: string; email: string; telefone: string; cpf: string; metodo: string | null; pagoEm: Date | null;
   cep: string; rua: string; numero: string; complemento: string | null; bairro: string; cidade: string; uf: string;
+  produto?: string; freteCentavos?: number;
 };
+export const skuDe = (c: ConfigBling, p: { produto?: string }) => (ehKit(p) ? c.skuKit : c.sku);
 export type Produto = { id: number; nome: string; preco: number | null };
 
 const cepFmt = (s: string) => s.replace(/^(\d{5})(\d{3})$/, '$1-$2');
@@ -154,13 +158,13 @@ export function corpoPedido(c: ConfigBling, p: PedidoNota, contatoId: string, pr
     numeroLoja: p.orderNsu,
     ...(c.lojaId ? { loja: { id: Number(c.lojaId) } } : {}),
     itens: [{
-      produto: { id: produto.id }, codigo: c.sku, descricao: produto.nome, quantidade: 1, valor,
+      produto: { id: produto.id }, codigo: skuDe(c, p), descricao: produto.nome, quantidade: 1, valor: semFrete(p) / 100,
       ...(c.naturezaId ? { naturezaOperacao: { id: Number(c.naturezaId) } } : {}),
     }],
     // Valor do pedido, não o paid_amount: os juros do parcelado ficam com a InfinitePay.
     parcelas: [{ dataVencimento: diaSP(p.pagoEm ?? agora), valor, formaPagamento: { id: Number(p.metodo === 'pix' && c.formaPagamentoPixId ? c.formaPagamentoPixId : c.formaPagamentoId) } }],
     transporte: {
-      fretePorConta: 0, frete: 0, // remetente paga (CIF), frete grátis para o comprador
+      fretePorConta: 0, frete: (p.freteCentavos ?? 0) / 100, // remetente contrata (CIF); só o kit cobra parte do frete
       etiqueta: { nome: p.nome, endereco: p.rua, numero: p.numero, complemento: p.complemento ?? '', municipio: p.cidade, uf: p.uf, cep: cepFmt(p.cep), bairro: p.bairro, nomePais: 'Brasil' },
     },
     observacoes: `Pedido ${p.orderNsu} da página de vendas · pago via InfinitePay (${p.metodo ?? 'método não informado'})`,
