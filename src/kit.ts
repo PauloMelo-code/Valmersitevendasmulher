@@ -10,6 +10,8 @@ export const KIT = {
   volume: { width: 16, height: 5, length: 23, weight: 0.8 },
 };
 export const kitAberto = (agora = Date.now()) => NOME_PAGINA === KIT.pagina && agora <= Date.parse(KIT.ate);
+// O kit é a página inicial do domínio geral até o fim do prazo; depois volta a do Programa, sem deploy.
+export const paginaInicial = (agora = Date.now()) => (kitAberto(agora) ? '/kit.html' : '/index.html');
 export const ehKit = (p: { produto?: string | null }) => p.produto === 'kit';
 // valor_centavos é o total cobrado; nota e seguro usam só a mercadoria.
 export const semFrete = (p: { valorCentavos: number; freteCentavos?: number }) => p.valorCentavos - (p.freteCentavos ?? 0);

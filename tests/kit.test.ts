@@ -77,11 +77,13 @@ test('nota, etiqueta e cobrança separam a mercadoria do frete', async () => {
   assert.equal(c.weight, 0.8);
 });
 
-test('kit fecha no fim do prazo', async () => {
-  const { kitAberto, KIT } = await import('../src/kit.ts');
+test('kit fecha no fim do prazo e devolve a página inicial ao Programa', async () => {
+  const { kitAberto, KIT, paginaInicial } = await import('../src/kit.ts');
   const antes = KIT.ate;
   KIT.ate = '2026-12-27T23:59:59-03:00';
   assert.ok(kitAberto(Date.parse('2026-12-27T23:59:58-03:00')) && !kitAberto(Date.parse('2026-12-28T00:00:00-03:00')));
+  assert.equal(paginaInicial(Date.parse('2026-12-27T23:59:58-03:00')), '/kit.html');
+  assert.equal(paginaInicial(Date.parse('2026-12-28T00:00:00-03:00')), '/index.html');
   KIT.ate = antes;
 });
 

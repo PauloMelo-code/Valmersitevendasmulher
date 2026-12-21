@@ -3,6 +3,7 @@ import http from 'node:http';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { EMPRESA, env, opcional, PIXEL_TAG, PORT, SITE_URL } from './ambiente.ts';
+import { paginaInicial } from './kit.ts';
 import { rotaCheckout } from './checkout.ts';
 import { carregarPainel, exportarCsv } from './consultas.ts';
 import { erroSemDados, migrar, salvarEvento } from './db.ts';
@@ -75,6 +76,8 @@ carregarPasta('public');
 if (PAGINA.pasta) carregarPasta(PAGINA.pasta, PAGINA.trocas);
 // Endereço sem ".html" para toda página (/privacidade no rodapé e na Meta, /carreira nos anúncios).
 for (const [rota, a] of [...arquivos]) if (rota.endsWith('.html') && rota !== '/index.html') arquivos.set(rota.slice(0, -5), a);
+// Enquanto o kit ocupa a página inicial, a do Programa continua neste endereço (anúncios e links antigos).
+arquivos.set('/programa', arquivos.get('/index.html')!);
 const hoje = new Date().toISOString().slice(0, 10);
 registrar('/robots.txt', Buffer.from(`User-agent: *\nAllow: /\nDisallow: /painel\nDisallow: /api/\nDisallow: /comprar\nDisallow: /obrigado\n\nSitemap: ${SITE_URL}/sitemap.xml\n`), '.txt');
 registrar('/sitemap.xml', Buffer.from(`<?xml version="1.0" encoding="UTF-8"?>
@@ -171,7 +174,7 @@ const server = http.createServer(async (req, res) => {
         'Content-Disposition': `attachment; filename="eventos_${f.de}_a_${f.ate}.csv"`,
       });
     }
-    const a = arquivos.get(url.pathname === '/' ? '/index.html' : url.pathname);
+    const a = arquivos.get(url.pathname === '/' ? paginaInicial() : url.pathname);
     if (!a) return fim(res, 404, 'Página não encontrada');
     enviar(req, res, a);
   } catch (e) {
