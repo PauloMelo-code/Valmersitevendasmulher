@@ -287,7 +287,7 @@ async function comprar(req: http.IncomingMessage, res: http.ServerResponse) {
   const form = new URLSearchParams(corpo);
   const { dados, erros } = validarCompra(form);
   const kit = form.get('produto') === 'kit';
-  if (kit && !kitAberto()) return html(res, 410, mensagem('A oferta do kit terminou', '<p>O Kit Fora da Curva 2027 não está mais à venda.</p><p><a class="bt" href="/">Conhecer o Programa</a></p>'));
+  if (kit && !kitAberto()) return html(res, 410, mensagem('A oferta do kit terminou', '<p>O Combo Crescimento e Performance não está mais à venda.</p><p><a class="bt" href="/">Conhecer o Programa</a></p>'));
   const cep = digitos(form.get('cep') ?? ''), frete = kit && cepValido(form.get('cep') ?? '') ? await fretar(cep) : null;
   if (!dados) return html(res, 422, paginaCompra(form, erros, frete), req);
   // O frete é sempre o do servidor. Se a pessoa não viu este valor (sem JS, ou a cotação mudou), vê o total antes de pagar.

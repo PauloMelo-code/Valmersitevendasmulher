@@ -5,7 +5,7 @@ import type { AddressInfo } from 'node:net';
 import { after, before, test } from 'node:test';
 import pg from 'pg';
 
-// Kit Fora da Curva: regra do frete e compra de ponta a ponta, com InfinitePay e Melhor Envio falsos.
+// Combo Crescimento e Performance (kit): regra do frete e compra de ponta a ponta, com InfinitePay e Melhor Envio falsos.
 // Banco próprio (pagina_vendas_kit_teste): este arquivo roda ao mesmo tempo que o fluxo.test.ts e um não pode mexer nos pedidos do outro.
 const pular = process.env.DATABASE_URL ? false : 'DATABASE_URL não definida (este teste precisa do Postgres local)';
 Object.assign(process.env, { PAGINA: 'geral', INFINITEPAY_HANDLE: 'teste-local', MELHOR_ENVIO_TOKEN: 'token-de-teste-1234567890', SITE_URL: 'http://localhost:3999' });
@@ -131,7 +131,7 @@ test('compra: frete adulterado volta para conferir; o certo cobra kit + frete e 
   assert.equal(p?.status, 'PAGO');
   assert.equal(p!.envioPrevistoEm!.getTime() - p!.pagoEm!.getTime(), 86_400_000, 'kit sai em 1 dia, não em 8');
   const pg = await (await fetch(`${m.base}/obrigado?order_nsu=${nsu}`)).text();
-  assert.match(pg, /Kit Fora da Curva 2027/);
+  assert.match(pg, /Combo Crescimento e Performance/);
   assert.doesNotMatch(pg, /Líder na Prática/);
   await new Promise((ok) => setTimeout(ok, 150));
   assert.equal(avisos.length, 0, 'sem aviso de acesso às aulas');
