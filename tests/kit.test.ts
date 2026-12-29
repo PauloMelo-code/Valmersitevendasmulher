@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, before, test } from 'node:test';
@@ -36,7 +37,7 @@ async function preparar() {
   const lider = await falso((_, b) => { avisos.push(b); return [200, {}]; });
   Object.assign(process.env, { DATABASE_URL: url.href, INFINITEPAY_API_URL: ip.url, MELHOR_ENVIO_API_URL: me.url, LIDER_WEBHOOK_URL: `${lider.url}/aviso`, LIDER_WEBHOOK_SEGREDO: 'segredo-de-teste-com-mais-de-32-caracteres!' });
   const { KIT } = await import('../src/kit.ts');
-  KIT.ate = '2099-12-31T23:59:59-03:00'; // o teste não pode vencer junto com a oferta
+  KIT.ate = null; // o teste não pode vencer junto com a oferta
   const db = await import('../src/db.ts'), pedidos = await import('../src/pedidos.ts'), { rotaCheckout } = await import('../src/checkout.ts');
   await db.migrar();
   const app = http.createServer(async (req, res) => { if (!(await rotaCheckout(req, res, new URL(req.url ?? '/', 'http://x')))) res.writeHead(404).end(); });
@@ -85,6 +86,16 @@ test('kit fecha no fim do prazo e devolve a página inicial ao Programa', async 
   assert.equal(paginaInicial(Date.parse('2026-12-27T23:59:58-03:00')), '/kit.html');
   assert.equal(paginaInicial(Date.parse('2026-12-28T00:00:00-03:00')), '/index.html');
   KIT.ate = antes;
+});
+
+test('kit sem prazo fica aberto e a página não anuncia data nem escassez vencida', async () => {
+  const { kitAberto, KIT, paginaInicial } = await import('../src/kit.ts');
+  const antes = KIT.ate;
+  KIT.ate = null;
+  assert.ok(kitAberto(Date.parse('2027-06-01T00:00:00-03:00')));
+  assert.equal(paginaInicial(), '/kit.html');
+  KIT.ate = antes;
+  if (!antes) assert.doesNotMatch(fs.readFileSync('paginas/geral/kit.html', 'utf8'), /27\/12|27 de dezembro|lote limitado|relogio|class="[^"]*prazo/i);
 });
 
 test('/api/frete: valor, total e CEP inválido', { skip: pular }, async () => {
